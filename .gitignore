@@ -160,4 +160,51 @@ htdocs/
 test/
 tests/
 *.test.js
-*.spec.js 
+*.spec.js
+
+# Local test data dumps
+test-data/
+testdata/
+test_data/
+TestData/
+testData/
+Test-Data/
+
+# Local plans
+plans/
+plan/
+*.plan.md
+.cursor/plans/
+
+# Secrets and machine-local overrides
+# .env, .env.test, and .env.production are already ignored above
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_rsa.*
+credentials.json
+credentials/
+client_secret*.json
+secrets.json
+secrets/
+*.local
+config.local.*
+*.local.php
+*.local.json
+
+# Composer dependency installs
+vendor/
+
+# OS junk and machine-local shortcuts
+# Thumbs.db and .DS_Store are already ignored above
+[Dd]esktop.ini
+*.lnk
+
+# Crash dumps and local binary dumps
+*.dmp
+*.dump
+*.stackdump
