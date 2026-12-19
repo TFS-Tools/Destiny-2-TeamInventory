@@ -81,7 +81,7 @@
 		margin-top: 0.5rem;
 		padding: 0 1rem;
 		transition: all 0.4s ease;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 	}
 	
 	.player-item:hover
@@ -235,7 +235,7 @@
 		width: 14rem;
 		z-index: 101;
 		flex-wrap: wrap;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 	}
 	
 	.settingsSubMenu.open
@@ -268,7 +268,7 @@
 		align-items: center;
 		height: 4rem;
 		z-index: 99;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 		border-radius: 10%;
 		font-size: 0.9rem; /* Smaller text for settings menu */
 	}
@@ -301,7 +301,7 @@
 		bottom: 3rem;
 		position: fixed;
 		padding: 1rem;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 	}
 	
 	.language-options.open
@@ -334,7 +334,7 @@
 		bottom: 3rem;
 		position: fixed;
 		padding: 1rem;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 	}
 	
 	.settingsThemes #red i
@@ -421,14 +421,10 @@
 		box-shadow:inset 0px 0px 0px 4px gray;
 	}
 	
+	/* palette icon: plain white like the other settings icons */
 	#settingsThemesBtn
 	{
-		background: var(--grad0);
-		background: linear-gradient(90deg, var(--grad0) 0%, var(--grad1) 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		box-shadow:inset 0px 0px 0px 4px #fff;
-		border-radius: 6px;
+		color: #fff;
 	}
 
 
@@ -551,7 +547,7 @@
 		outline: none;
 		height: 50px;
 		width: 100%;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 		border-radius: 12px;
 		transition: all 0.5s ease;
 		background: var(--grad1);
@@ -577,7 +573,7 @@
 		padding: 0.5rem 0.5rem;
 		background: var(--grad1);
 		color: #fff;
-		border: solid rgba(0,0,0,0.3) 2px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
 		border-radius: 10%;
 		cursor: pointer;
 		transition: all 0.4s ease;
@@ -720,34 +716,3 @@
 	{
 		pointer-events: auto;
 	}
-	
-	.sidebar.open ~ .main-content
-	{
-		left: 250px;
-		width: calc(100% - 250px);
-	}
-	
-
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-	
-
-	
-	
-	
-	

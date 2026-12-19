@@ -1,0 +1,1647 @@
+/******************************************/
+/* App additions (rebuild 2026-12)		  */
+/* 		- image fade-in					  */
+/* 		- tier pips, archetype icon		  */
+/* 		- item popup					  */
+/* 		- search results				  */
+/* 		- player list states			  */
+/* 		- empty / private / warning		  */
+/* 		- gesture indicators			  */
+/* 		- loading retry					  */
+/******************************************/
+
+/* MAIN VIEW IS A SIZE CONTAINER (for --columWidth in conf.css) */
+
+	#Main
+	{
+		container-type: inline-size;
+	}
+
+	.charItems
+	{
+		min-width: 0;
+	}
+
+/* IMAGE FADE-IN (replaces the inline onload handlers) */
+
+	.itemIconContainer > img:not(.loaded) ~ .catalyst-border
+	{
+		display: none !important;
+	}
+
+	/* Some icons have a transparent background: give them a slot background */
+	.itemIconContainer > img:first-child
+	{
+		background-color: #262630;
+	}
+
+	.itemIconContainer > img:first-child,
+	.charEmblemImg > img
+	{
+		opacity: 0;
+		transition: opacity 0.3s ease;
+	}
+
+	.itemIconContainer > img.loaded:first-child,
+	.charEmblemImg > img.loaded
+	{
+		opacity: 1;
+	}
+
+	.itemIconContainer
+	{
+		transition: transform 0.15s ease;
+	}
+
+	.itemIconContainer:hover,
+	.itemIconContainer:focus-visible
+	{
+		transform: translateY(-1px);
+		outline: none;
+	}
+
+	.itemIconContainer:focus-visible > img:first-child
+	{
+		box-shadow: 0 0 0 2px var(--hovercolor);
+	}
+
+	.itemIconContainer
+	{
+		cursor: pointer;
+	}
+
+/* EXOTIC ITEMS: thin gold frame like in game */
+
+	.charItems .itemIconContainer.exotic:not(.equipped) > img:first-child,
+	.vaultItems .itemIconContainer.exotic > img:first-child
+	{
+		box-shadow: inset 0 0 0 1px var(--exotic);
+	}
+
+/* TIER PIPS (gear tier 1–5) */
+
+	.tier-pips
+	{
+		position: absolute;
+		top: 3px;
+		right: 4px;
+		display: flex;
+		gap: 1px;
+		z-index: 3;
+		pointer-events: none;
+	}
+
+	.tier-pips i
+	{
+		display: block;
+		width: calc(4px * var(--sizeMultiplier));
+		height: calc(4px * var(--sizeMultiplier));
+		background: #fff;
+		transform: rotate(45deg);
+		box-shadow: 0 0 2px #000;
+	}
+
+	.tier-pips.inline
+	{
+		position: static;
+		display: inline-flex;
+		gap: 3px;
+		vertical-align: middle;
+	}
+
+	.tier-pips.inline i
+	{
+		width: 7px;
+		height: 7px;
+	}
+
+/* ARCHETYPE ICON (Armor 3.0) */
+
+	.itemIconContainer .archetype-icon
+	{
+		width: calc(14px * var(--sizeMultiplier)) !important;
+		height: calc(14px * var(--sizeMultiplier)) !important;
+		top: 4px !important;
+		left: 4px !important;
+		padding: 1px;
+	}
+
+	.itemIconContainer.equipped .archetype-icon
+	{
+		top: 2px !important;
+		left: 2px !important;
+	}
+
+/* MASTERWORK (gold border, rule in playerDetails-classes.css) */
+
+	.itemIconContainer.master.equipped > img
+	{
+		border: none;
+		box-shadow: inset 0 0 0 2px rgba(249, 217, 92, 1);
+	}
+
+/* VAULT BUCKET HEADLINES */
+
+	.vaultItems
+	{
+		display: block;
+		padding: 0 1rem 0.5rem;
+		font-size: 0;
+	}
+
+	.headline-vault-bucket
+	{
+		font-size: calc(1rem * var(--sizeMultiplier));
+		font-weight: 400;
+		line-height: calc(2.4rem * var(--sizeMultiplier));
+		color: #fff;
+	}
+
+	.headline-vault-bucket span
+	{
+		font-size: 0.8em;
+		color: rgba(255, 255, 255, 0.55);
+		margin-left: 0.3rem;
+	}
+
+/* PLAYER HEADER */
+
+	.playerHeader .playerAvatar
+	{
+		border-radius: 8px;
+	}
+
+	.playerUpdated
+	{
+		font-size: 0.75rem;
+		font-weight: 300;
+		color: rgba(255, 255, 255, 0.6);
+		padding-bottom: 0.3rem;
+	}
+
+	.playerUpdated .bx
+	{
+		cursor: pointer;
+		font-size: 1rem;
+		vertical-align: middle;
+		transition: transform 0.6s;
+	}
+
+	.playerUpdated .bx:hover
+	{
+		color: #fff;
+		transform: rotate(360deg);
+	}
+
+/* ITEM POPUP */
+
+	.item-popup
+	{
+		position: fixed;
+		z-index: 150;
+		width: 300px;
+		max-width: calc(100vw - 16px);
+		background: rgba(10, 10, 18, 0.96);
+		border: 1px solid rgba(255, 255, 255, 0.15);
+		border-radius: 10px;
+		box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+		font-size: 0.85rem;
+		font-weight: 300;
+		overflow: hidden;
+		backdrop-filter: blur(8px);
+	}
+
+	.item-popup[hidden]
+	{
+		display: none;
+	}
+
+	.item-popup-head
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.6rem;
+		background: var(--legendary);
+	}
+
+	.item-popup-head.exotic
+	{
+		background: linear-gradient(90deg, #8c6f12, var(--exotic));
+	}
+
+	.item-popup-head img
+	{
+		width: 44px;
+		height: 44px;
+		border-radius: 6px;
+	}
+
+	.item-popup-name
+	{
+		flex: 1;
+		font-size: 1.05rem;
+		font-weight: 500;
+		text-transform: uppercase;
+		line-height: 1.2;
+	}
+
+	.item-popup-head .bx-x
+	{
+		cursor: pointer;
+		font-size: 1.4rem;
+		align-self: flex-start;
+	}
+
+	.item-popup-head .bx-x:hover
+	{
+		color: var(--red);
+	}
+
+	.item-popup-body
+	{
+		padding: 0.5rem 0.7rem 0.7rem;
+	}
+
+	.item-popup-type
+	{
+		color: rgba(255, 255, 255, 0.65);
+		margin-bottom: 0.4rem;
+	}
+
+	.item-popup-row
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.2rem 0;
+	}
+
+	.item-popup-row.plug
+	{
+		align-items: flex-start;
+	}
+
+	.item-popup-row .label
+	{
+		color: rgba(255, 255, 255, 0.6);
+		min-width: 5.5em;
+		display: inline-block;
+	}
+
+	.item-popup-row.ok .bx
+	{
+		color: #4caf50;
+	}
+
+	.item-popup-row.missing .bx
+	{
+		color: var(--red);
+	}
+
+	.item-popup-icon
+	{
+		width: 22px;
+		height: 22px;
+		flex: none;
+		border-radius: 3px;
+	}
+
+	.item-popup-desc
+	{
+		font-size: 0.75rem;
+		color: rgba(255, 255, 255, 0.6);
+		white-space: pre-line;
+	}
+
+	.item-popup-bar
+	{
+		width: 90px;
+		height: 6px;
+		border-radius: 3px;
+		background: rgba(255, 255, 255, 0.15);
+		overflow: hidden;
+		flex: none;
+	}
+
+	.item-popup-bar span
+	{
+		display: block;
+		height: 100%;
+		background: #ff8c00;
+	}
+
+/* SEARCH RESULTS */
+
+	.search-input
+	{
+		position: relative;
+	}
+
+	.search-input .autocom-box
+	{
+		list-style: none;
+		margin: 0.3rem 0 0;
+		padding: 0.3rem;
+		border-radius: 10px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
+	}
+
+	.search-input.active .autocom-box
+	{
+		height: auto;
+		max-height: 14rem;
+		width: 100%;
+		overflow-y: auto;
+	}
+
+	.sidebar .sidebar-content .autocom-box li
+	{
+		margin-top: 0;
+	}
+
+	.sresult
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.4rem 0.5rem;
+		font-weight: 400;
+		font-size: 14px;
+		border-radius: 6px;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.sresult .platformLogo
+	{
+		margin: 0 !important;
+		flex: none;
+	}
+
+	.sresult:hover, .sresult:focus-visible
+	{
+		background: rgba(0, 0, 0, 0.6);
+		outline: none;
+	}
+
+	.sresult-info
+	{
+		padding: 0.4rem 0.5rem;
+		font-size: 14px;
+		color: rgba(255, 255, 255, 0.7);
+	}
+
+	.sresult-info.error
+	{
+		color: #ff8a80;
+	}
+
+/* PLAYER LIST */
+
+	#playerBucket
+	{
+		max-height: calc(100vh - 25rem);
+		overflow-y: auto;
+		scrollbar-width: thin;
+	}
+
+	.player-item
+	{
+		position: relative;
+		overflow: hidden;
+	}
+
+	.player-item.active
+	{
+		border-color: rgba(255, 255, 255, 0.55);
+		box-shadow: inset 3px 0 0 var(--grad0);
+	}
+
+	.player-item .player-actions i
+	{
+		height: auto !important;
+		line-height: 1 !important;
+		padding: 0.35rem;
+	}
+
+	.player-item .player-actions .bx-refresh
+	{
+		transition: transform 0.6s, color 0.2s;
+	}
+
+	.player-item .player-actions .bx-refresh:hover
+	{
+		color: var(--blue);
+		transform: rotate(180deg);
+	}
+
+	.player-item.refreshing .bx-refresh
+	{
+		animation: spin 1s linear infinite;
+	}
+
+	.player-item.loading-player .player-info
+	{
+		position: relative;
+		z-index: 2;
+	}
+
+	.button-progress-bar
+	{
+		position: absolute;
+		top: 0;
+		left: 0;
+		height: 100%;
+		width: 0;
+		opacity: 0.3;
+		border-radius: 4px;
+		z-index: 1;
+		transition: width 0.3s ease;
+	}
+
+	.manual-add-buttons button .bx
+	{
+		height: auto;
+		line-height: 1;
+		font-size: 14px;
+		min-width: 0;
+	}
+
+	@keyframes spin
+	{
+		to { transform: rotate(360deg); }
+	}
+
+/* SETTINGS BUTTONS (cog | fireteam | login) */
+
+	.settingsBtns > div
+	{
+		width: 33%;
+	}
+
+	#settingsBtnFireteam
+	{
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+		font-size: 28px;
+		transition: color 0.3s;
+	}
+
+	#settingsBtnFireteam:hover
+	{
+		color: var(--hovercolor);
+	}
+
+	.settingsSubMenuBtns.slider
+	{
+		cursor: default;
+	}
+
+	.lang-opt
+	{
+		cursor: pointer;
+		padding: 0.15rem 0.3rem;
+		border-radius: 6px;
+	}
+
+	.lang-opt:hover
+	{
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.lang-opt.act
+	{
+		font-weight: 500;
+		background: rgba(255, 255, 255, 0.12);
+	}
+
+	.theme-opt.act i
+	{
+		box-shadow: inset 0 0 0 4px #fff, 0 0 8px rgba(255, 255, 255, 0.8);
+	}
+
+	.aboutFrame img.link:hover
+	{
+		cursor: pointer;
+		filter: brightness(1.75);
+	}
+
+	.aboutFrame .aboutText
+	{
+		display: block !important;
+		font-size: 14px;
+	}
+
+/* EMPTY STATE, PRIVATE NOTE, WARNINGS */
+
+	.no-players
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		min-height: 60vh;
+		color: rgba(255, 255, 255, 0.75);
+		font-size: 1.1rem;
+		text-align: center;
+		padding: 2rem;
+	}
+
+	.no-players .bx
+	{
+		font-size: 4rem;
+		opacity: 0.6;
+	}
+
+	.private-note
+	{
+		margin: 0.5rem 1rem;
+		padding: 0.5rem 0.8rem;
+		border-radius: 8px;
+		background: rgba(255, 152, 0, 0.15);
+		border-left: 3px solid #ff9800;
+		font-size: 0.9rem;
+	}
+
+	.warning
+	{
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		padding: 1.5rem 1rem;
+		font-size: 1.1rem;
+		text-align: center;
+	}
+
+	.fireteam-login, .loading-retry
+	{
+		font-family: 'Poppins';
+		font-size: 1rem;
+		color: #fff;
+		background: var(--grad1);
+		border: solid rgba(255, 255, 255, 0.3) 1px;
+		border-radius: 8px;
+		padding: 0.5rem 1.2rem;
+		cursor: pointer;
+	}
+
+	.fireteam-login:hover, .loading-retry:hover
+	{
+		background: var(--grad0);
+	}
+
+	.loader-inline
+	{
+		display: inline-block;
+		width: 1.4rem;
+		height: 1.4rem;
+		border: 3px solid rgba(255, 255, 255, 0.25);
+		border-top-color: #fff;
+		border-radius: 50%;
+		animation: spin 0.9s linear infinite;
+	}
+
+	.loader-inline.small
+	{
+		width: 0.9rem;
+		height: 0.9rem;
+		border-width: 2px;
+		vertical-align: middle;
+	}
+
+/* GESTURE INDICATORS (fireteam view) */
+
+	/* Left edge of the main area: next to the open sidebar, else 0 */
+	:root { --main-left: 0px; }
+	body:has(.sidebar.open) { --main-left: var(--sidebar-width); }
+
+	/* Fireteam top zone: invisible strip at the top of the main area.
+	   Hover shows only the up arrow (no background). */
+	.fireteam-top-zone
+	{
+		position: fixed;
+		top: 0;
+		left: var(--main-left);
+		right: 0;
+		height: 34px;
+		z-index: 90; /* below the sidebar (99) */
+		display: flex;
+		align-items: flex-start;
+		justify-content: center;
+		padding-top: 2px;
+		cursor: pointer;
+		transition: left 0.5s ease;
+	}
+
+	.fireteam-top-zone .tri-arrow
+	{
+		opacity: 0;
+		transform: translateY(-6px);
+		transition: opacity 0.2s, transform 0.2s;
+	}
+
+	.fireteam-top-zone:hover .tri-arrow,
+	.fireteam-top-zone:focus-visible .tri-arrow
+	{
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	/* Stacked triple arrow (like a walkway sign): white chevrons with a black
+	   outline; the light runs from the bottom arrow to the top arrow. */
+	.tri-arrow
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		pointer-events: none;
+	}
+
+	/* wide, thick white chevrons with a black outline */
+	.tri-arrow svg
+	{
+		display: block;
+		width: 48px;
+		height: 13px;
+		overflow: visible;
+		filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 2px #000);
+		animation: triArrowBlink 1.2s linear infinite;
+	}
+
+	.tri-arrow polyline
+	{
+		fill: none;
+		stroke: #fff;
+		stroke-width: 4.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+
+	.tri-arrow svg:nth-child(3) { animation-delay: 0s; }
+	.tri-arrow svg:nth-child(2) { animation-delay: 0.2s; }
+	.tri-arrow svg:nth-child(1) { animation-delay: 0.4s; }
+
+	.tri-arrow.down svg:nth-child(1) { animation-delay: 0s; }
+	.tri-arrow.down svg:nth-child(3) { animation-delay: 0.4s; }
+
+	@keyframes triArrowBlink
+	{
+		0%, 100% { opacity: 0.15; }
+		15%, 35% { opacity: 1; }
+		55% { opacity: 0.15; }
+	}
+
+	body.fireteam-mode .fireteam-top-zone,
+	body:has(.loadingFrame:not(.closed)) .fireteam-top-zone
+	{
+		display: none;
+	}
+
+	/* Bottom zone: only in the fireteam view; hover shows the down arrows */
+	.fireteam-bottom-zone
+	{
+		position: fixed;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		height: 40px;
+		z-index: 90;
+		display: none;
+		align-items: flex-end;
+		justify-content: center;
+		padding-bottom: 4px;
+		cursor: pointer;
+	}
+
+	body.fireteam-mode .fireteam-bottom-zone
+	{
+		display: flex;
+	}
+
+	.fireteam-bottom-zone .tri-arrow
+	{
+		opacity: 0;
+		transform: translateY(6px);
+		transition: opacity 0.2s, transform 0.2s;
+	}
+
+	.fireteam-bottom-zone:hover .tri-arrow,
+	.fireteam-bottom-zone:focus-visible .tri-arrow
+	{
+		opacity: 1;
+		transform: translateY(0);
+	}
+
+	/* Scroll / pull gesture indicator: arrows and text only, no background */
+	.gesture-indicator
+	{
+		position: fixed;
+		left: var(--main-left);
+		right: 0;
+		height: 64px;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		background: none;
+		color: #fff;
+		font-size: 0.8rem;
+		text-shadow: 0 0 6px rgba(0, 0, 0, 0.95);
+		pointer-events: none;
+		z-index: 95;
+		transition: opacity 0.2s;
+	}
+
+	body.fireteam-mode .gesture-indicator { left: 0; }
+
+	.gesture-indicator.up { top: 0; }
+	.gesture-indicator.down { bottom: 0; flex-direction: column-reverse; }
+
+	.gesture-indicator.ready .tri-arrow svg
+	{
+		animation-duration: 0.6s;
+	}
+
+	/* Small screens: the sidebar is an overlay, so the main area starts at 0 */
+	@media (max-width: 899px)
+	{
+		body:has(.sidebar.open) { --main-left: 0px; }
+	}
+
+/* LOADING SCREEN: error state */
+
+	.loadingFrame.error .loading-text
+	{
+		color: #ff6b6b;
+	}
+
+	.loadingFrame.error .loading-progress-bar
+	{
+		background: #ff6b6b;
+	}
+
+	.loading-retry[hidden]
+	{
+		display: none;
+	}
+
+/* SMALL SCREENS: the sidebar overlays the content */
+
+	@media (max-width: 900px)
+	{
+		#Main.sidebar-open,
+		.sidebar.open ~ #Main
+		{
+			left: 0;
+			width: 100%;
+		}
+
+		.sidebar.open
+		{
+			background: var(--grad1);
+			box-shadow: 4px 0 20px rgba(0, 0, 0, 0.6);
+		}
+	}
+
+	/* Reduced motion: the "Disable Animations" setting does this (user choice). */
+
+/* MOD ICON (general armor mod) */
+
+	.itemIconContainerEnergy.mod-icon img
+	{
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+/* PLAYER ROW: long names get an ellipsis, the action icons stay visible */
+
+	.player-item .player-info
+	{
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.player-item .player-name
+	{
+		display: block;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.player-item .player-actions
+	{
+		flex: 0 0 auto;
+	}
+
+/* CHARACTER SECTION: horizontal scroll when the 3 columns do not fit */
+
+	.playerMain
+	{
+		min-width: 0;
+		max-width: 100%;
+	}
+
+	.charSection,
+	.exo-armor-bucket
+	{
+		max-width: 100%;
+		overflow-x: auto;
+		overscroll-behavior-x: contain;
+		scrollbar-width: thin;
+	}
+
+	.charSection > .charList,
+	.charSection > .charItemBucket
+	{
+		min-width: max-content;
+	}
+
+	/* .item-list floats: keep it at the available width so its rows can scroll */
+	.item-list
+	{
+		width: 100%;
+	}
+
+	.exo-armor-class
+	{
+		flex: 0 0 auto;
+		min-width: calc(33% - 0.5rem);
+	}
+
+/* SETTINGS MENU BUTTONS: no border, hover background only */
+
+	.settingsSubMenuBtns
+	{
+		border: none !important;
+		transition: background-color 0.2s;
+		gap: 0.6rem;
+		padding-left: 0.3rem;
+	}
+
+	/* same icon column for every row: icons, checkbox and slider line up */
+	.settingsSubMenuBtns > i
+	{
+		flex: 0 0 32px;
+		width: 32px;
+		padding-top: 0 !important;
+		text-align: center;
+		line-height: 1;
+	}
+
+	.sidebar .sidebar-content .settings-check input[type="checkbox"],
+	.settings-check input
+	{
+		margin: 0 5px !important;
+	}
+
+	#settingsIconsizeSlider
+	{
+		margin: 0;
+		align-self: center;
+		height: 6px;
+	}
+
+	.settingsSubMenuBtns:hover
+	{
+		background-color: rgba(255, 255, 255, 0.06);
+	}
+
+/* CATALYST RING
+   A thin rounded-square ring around exotic weapons with a catalyst.
+   - open:      dim track + orange arc that shows the progress (from 12 o'clock)
+   - completed: full pale-gold ring
+   The ring touches the icon frame (no gap). */
+
+	.itemIconContainer.catalyst-progress > img
+	{
+		position: relative;
+		z-index: 2;
+	}
+
+	.itemIconContainer .catalyst-border
+	{
+		display: none;
+	}
+
+	.itemIconContainer.catalyst-progress .catalyst-border
+	{
+		display: block;
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		/* the ring touches the icon: 3px ring, icon sits 2.5px inside (no gap) */
+		border-radius: calc(var(--iconSize) * 0.1 + 2.5px);
+		padding: 3px;
+		background: conic-gradient(from 0deg,
+			#ff9a1f 0deg, #ff9a1f var(--progression-deg, 0deg),
+			rgba(255, 255, 255, 0.16) var(--progression-deg, 0deg), rgba(255, 255, 255, 0.16) 360deg);
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	}
+
+	.itemIconContainer.catalyst-progress.completed .catalyst-border
+	{
+		background: #f3dc8a;
+	}
+
+	/* not collected: keep the ring, but dim it like the icon */
+	.itemIconContainer.unavailable.catalyst-progress .catalyst-border
+	{
+		opacity: 0.45;
+	}
+
+/* MANIFEST PROGRESS BAR: 3px, full width, only while a download is active */
+
+	.manifest-bar
+	{
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100vw;
+		height: 3px;
+		z-index: 10000;
+		pointer-events: none;
+		background: rgba(0, 0, 0, 0.25);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+
+	.manifest-bar[hidden]
+	{
+		display: none;
+	}
+
+	.manifest-bar.active
+	{
+		opacity: 1;
+	}
+
+	.manifest-bar > div
+	{
+		height: 100%;
+		width: 0%;
+		background: var(--theme-inverse, #ffb000);
+		box-shadow: 0 0 6px var(--theme-inverse, #ffb000);
+		transition: width 0.3s ease-out;
+	}
+
+	.manifest-retry
+	{
+		margin-top: 1rem;
+		padding: 0.5rem 1rem;
+		border: none;
+		border-radius: 6px;
+		background: rgba(255, 255, 255, 0.12);
+		color: #fff;
+		font: inherit;
+		cursor: pointer;
+	}
+
+	.manifest-retry:hover
+	{
+		background: rgba(255, 255, 255, 0.2);
+	}
+
+/* SIDEBAR: bookmark icon sits in the middle of the divider line */
+
+	.sidebar .sidebar-content h3
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		border-bottom: none;
+		margin: 0.6rem 0;
+	}
+
+	.sidebar .sidebar-content h3::before,
+	.sidebar .sidebar-content h3::after
+	{
+		content: '';
+		flex: 1;
+		border-bottom: 1px solid #fff;
+	}
+
+	.sidebar .sidebar-content h3 .bx
+	{
+		min-width: 0;
+		font-size: 30px;
+	}
+
+/* SIDEBAR: bigger menu button */
+
+	.sidebar #sidebar-btn
+	{
+		font-size: 52px;
+	}
+
+	.sidebar.open #sidebar-btn
+	{
+		font-size: 44px;
+	}
+
+/* SIDEBAR: small space between logo / app name and the search field */
+
+	.sidebar .sidebar-logo-details + .nav-list
+	{
+		margin-top: 2px;
+	}
+
+	.sidebar .sidebar-logo-details + .nav-list > li:first-child
+	{
+		margin-top: 0;
+	}
+
+/* BACKGROUND EFFECTS: canvas behind all content */
+
+	.bg-effects
+	{
+		position: fixed;
+		inset: 0;
+		width: 100vw;
+		height: 100vh;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.bg-effects[hidden]
+	{
+		display: none;
+	}
+
+/* ANIMATIONS SUBMENU (like the themes submenu, with live previews) */
+
+	.settingsAnimations
+	{
+		display: none;
+		position: fixed;
+		left: 15.5rem;
+		bottom: 3rem;
+		width: 26rem;
+		padding: 0.8rem;
+		gap: 0.5rem;
+		grid-template-columns: repeat(5, 1fr);
+		background-color: var(--grad1);
+		border-radius: 12px;
+		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
+		z-index: 101;
+	}
+
+	.settingsAnimations.open
+	{
+		display: grid;
+	}
+
+	.anim-opt
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.25rem;
+		padding: 0.3rem;
+		border-radius: 8px;
+		cursor: pointer;
+		font-size: 0.7rem;
+		text-align: center;
+		line-height: 1.1;
+		transition: background-color 0.2s;
+	}
+
+	.anim-opt:hover
+	{
+		background-color: rgba(255, 255, 255, 0.08);
+	}
+
+	.anim-preview
+	{
+		display: block;
+		width: 100%;
+		aspect-ratio: 3 / 2;
+		border-radius: 6px;
+		background: radial-gradient(circle at 50% 15%, var(--grad0) 0%, var(--grad1) 100%); /* like the page background */
+		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+	}
+
+	/* "none" has no canvas drawing: show a crossed-out field */
+	.anim-preview[hidden]
+	{
+		display: block;
+	}
+
+	.anim-opt.act .anim-preview
+	{
+		box-shadow: inset 0 0 0 2px #fff, 0 0 8px rgba(255, 255, 255, 0.7);
+	}
+
+	@media (max-width: 899px)
+	{
+		.settingsAnimations
+		{
+			left: 0.5rem;
+			right: 0.5rem;
+			width: auto;
+		}
+
+		.settingsThemes
+		{
+			left: 0.5rem !important;
+		}
+	}
+
+/* DISABLE ANIMATIONS (settings checkbox): everything static */
+
+	html.no-anim,
+	html.no-anim body
+	{
+		scroll-behavior: auto !important;
+	}
+
+	html.no-anim *,
+	html.no-anim *::before,
+	html.no-anim *::after
+	{
+		animation: none !important;
+		transition: none !important;
+	}
+
+	/* moving decoration that has no use when static */
+	html.no-anim .loading-particles,
+	html.no-anim .loading-progress-bar::after
+	{
+		display: none !important;
+	}
+
+/* SETTINGS CHECKBOX */
+
+	.settings-check
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	/* strong selector: the sidebar search-field rules also match this input */
+	.sidebar .sidebar-content .settings-check input[type="checkbox"],
+	.settings-check input
+	{
+		appearance: none;
+		flex: 0 0 auto;
+		width: 22px;
+		height: 22px;
+		padding: 0;
+		margin: 0 0 0 4px;
+		border-radius: 5px;
+		border: 2px solid #fff;
+		background: transparent;
+		display: grid;
+		place-content: center;
+		cursor: pointer;
+	}
+
+	.settings-check input::after
+	{
+		content: '';
+		width: 10px;
+		height: 6px;
+		border-left: 2.5px solid #fff;
+		border-bottom: 2.5px solid #fff;
+		transform: rotate(-45deg) translate(1px, -1px);
+		opacity: 0;
+	}
+
+	.sidebar .sidebar-content .settings-check input[type="checkbox"]:checked,
+	.settings-check input:checked
+	{
+		background: rgba(255, 255, 255, 0.18);
+	}
+
+	.settings-check input:checked::after
+	{
+		opacity: 1;
+	}
+
+	.settings-check input:focus-visible
+	{
+		outline: 2px solid var(--theme-inverse, #ffb000);
+		outline-offset: 2px;
+	}
+
+	.settings-check span
+	{
+		flex: 1 1 auto;
+		min-width: 0;
+		white-space: normal;
+		line-height: 1.2;
+	}
+
+/* SIDEBAR LOGO: high-resolution file, shown at 32px */
+
+	.sidebar-logo-details > img
+	{
+		width: 32px;
+		height: 32px;
+		flex: 0 0 auto;
+		object-fit: contain;
+	}
+
+/* DISABLE ANIMATIONS, part 2: no transparency, everything solid */
+
+	html.no-anim *,
+	html.no-anim *::before,
+	html.no-anim *::after
+	{
+		backdrop-filter: none !important;
+	}
+
+	html.no-anim .aboutFrameOuter          { background-color: #000 !important; }
+	html.no-anim .item-popup               { background: #0a0a12 !important; }
+	html.no-anim .item-popup-bar           { background: #2c2c35 !important; }
+	html.no-anim .loginOverlay             { background: var(--grad1) !important; }
+	html.no-anim .loginWindow,
+	html.no-anim .notification             { background-color: var(--grad1) !important; }
+	html.no-anim .private-note             { background: #3a2a12 !important; }
+	html.no-anim .manifest-bar             { background: #000 !important; }
+	html.no-anim .loading-progress         { background: #2a2a2a !important; }
+	html.no-anim .itemIconContainerLvl     { background: #1a1a1a !important; }
+	html.no-anim .itemIconContainer .archetype-icon { background: #111 !important; }
+	html.no-anim .playerMain,
+	html.no-anim .playerHeaderFrame,
+	html.no-anim .timerBar                 { background: color-mix(in srgb, var(--grad1) 80%, #000) !important; }
+	html.no-anim .charStats                { background: color-mix(in srgb, var(--grad1) 90%, #c8c8c8) !important; }
+	html.no-anim .lang-opt.act,
+	html.no-anim .manifest-retry,
+	html.no-anim .settingsSubMenuBtns:hover,
+	html.no-anim .sidebar .sidebar-content .settings-check input[type="checkbox"]:checked
+	                                       { background: color-mix(in srgb, var(--grad1) 85%, #fff) !important; }
+
+	/* dimmed things: darker instead of see-through */
+	html.no-anim .itemIconContainer.unavailable > img { opacity: 1 !important; filter: brightness(0.8); }
+	html.no-anim .itemIconContainer.unavailable.catalyst-progress .catalyst-border { opacity: 1 !important; filter: brightness(0.45); }
+	html.no-anim .no-players .bx           { opacity: 1 !important; color: #999; }
+	html.no-anim .player-item.loading-player { opacity: 1 !important; filter: brightness(0.7); }
+	html.no-anim .button-progress-bar      { opacity: 1 !important; }
+	html.no-anim .itemIconContainer > img:first-child,
+	html.no-anim .charEmblemImg > img      { opacity: 1 !important; }
+	html.no-anim .bg-effects               { display: none !important; }
+
+/* PLAYER HEADER: Bungie name at the size of the app name in the sidebar */
+
+	.playerHeader
+	{
+		font-size: 20px;
+	}
+
+	.playerHeader img.playerAvatar
+	{
+		width: 28px;
+		height: 28px;
+		margin-right: 10px;
+	}
+
+/* SIDEBAR LOGO: link to the GitHub page */
+
+	.sidebar-logo-link
+	{
+		display: flex;
+		align-items: center;
+		color: inherit;
+		text-decoration: none;
+	}
+
+	.sidebar-logo-link:hover .sidebar-logo_name
+	{
+		color: var(--hovercolor);
+	}
+
+/* ICON SIZE SLIDER: notch at 100 % (default size) */
+
+	.size-slider-wrap
+	{
+		position: relative;
+		display: flex;
+		align-items: center;
+		width: 70%;
+	}
+
+	.size-slider-wrap #settingsIconsizeSlider
+	{
+		width: 100%;
+	}
+
+	/* thumb is 16px: its centre runs from 8px to (100% - 8px); 1.0 is at one third */
+	.size-slider-wrap::after
+	{
+		content: '';
+		position: absolute;
+		left: calc(8px + (100% - 16px) / 3 - 1px);
+		top: 50%;
+		width: 2px;
+		height: 14px;
+		transform: translateY(-50%);
+		background: rgba(255, 255, 255, 0.7);
+		border-radius: 1px;
+		pointer-events: none;
+	}
+
+/* THEMES PANEL: compact grid */
+
+	.settingsThemes
+	{
+		width: max-content !important;
+		padding: 0.6rem !important;
+	}
+
+	.settingsThemes.open
+	{
+		display: grid !important;
+		grid-template-columns: repeat(4, auto);
+		gap: 0.4rem;
+	}
+
+	.settingsThemes .theme-opt
+	{
+		display: flex;
+	}
+
+	.settingsThemes i
+	{
+		margin: 0 !important;
+	}
+
+/* THEME ICONS: no thick white border; thin ring on hover and for the active theme */
+
+	.settingsThemes i
+	{
+		box-shadow: none !important;
+	}
+
+	.settingsThemes i:hover
+	{
+		box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) !important;
+	}
+
+	.settingsThemes .theme-opt.act i
+	{
+		box-shadow: 0 0 0 2px #fff !important;
+	}
+
+/* CHARACTER STATS: icons in one row, each value centred below its icon */
+
+	.charStats
+	{
+		justify-content: space-evenly;
+		align-items: flex-start;
+		padding: 0.2rem 0;
+	}
+
+	.charStatsItem
+	{
+		flex: 1 1 0;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.05rem;
+		line-height: 1.1;
+	}
+
+	.charStats .charStatsItem img
+	{
+		margin: 0;
+	}
+
+/* CHARACTER BANNER: emblem as block, so the stats sit directly below it (no gap) */
+
+	.charEmblemImg > img
+	{
+		display: block;
+	}
+
+/* PLAYER HEADER v2: avatar left of a name block; platform name centred below the
+   Bungie name; update status as a small banner in the top right corner */
+
+	.playerHeaderFrame
+	{
+		position: relative;
+	}
+
+	.playerHeader
+	{
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+		padding: 0.4rem 0;
+	}
+
+	.playerHeader img.playerAvatar
+	{
+		margin-right: 0;
+	}
+
+	.playerNames
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		line-height: 1.25;
+	}
+
+	.playerUpdated
+	{
+		position: absolute;
+		top: 0;
+		right: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.3rem;
+		padding: 0.1rem 0.5rem;
+		font-size: 0.75rem;
+		font-weight: 300;
+		color: rgba(255, 255, 255, 0.75);
+		background: rgba(0, 0, 0, 0.2);
+		border: 1px solid var(--grad0);
+		border-top: none;
+		border-right: none;
+		border-radius: 0 0 0 8px;
+		white-space: nowrap;
+	}
+
+	/* main view: the status sticks to the top right corner of the window */
+	#viewMain .playerUpdated
+	{
+		position: fixed;
+		z-index: 95; /* above the fireteam top zone (90), below the sidebar (99) */
+		background: var(--grad1);
+	}
+
+	body:has(.loadingFrame:not(.closed)) #viewMain .playerUpdated
+	{
+		display: none;
+	}
+
+/* ITEM POPUP v2: full details (stats, sockets, flavor text); same look as before */
+
+	.item-popup
+	{
+		width: 360px;
+		max-height: calc(100vh - 16px);
+		display: flex;
+		flex-direction: column;
+	}
+
+	.item-popup-body
+	{
+		padding: 0;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+
+	.item-popup-info
+	{
+		padding: 0.5rem 0.7rem 0.4rem;
+	}
+
+	.item-popup-row.flags
+	{
+		flex-wrap: wrap;
+		gap: 0.8rem;
+		color: rgba(255, 255, 255, 0.8);
+	}
+
+	.item-popup-row.flags .bxs-star
+	{
+		color: #f3dc8a;
+	}
+
+	.item-popup-row.note
+	{
+		color: rgba(255, 255, 255, 0.55);
+		font-size: 0.78rem;
+	}
+
+	/* stats panel: a little brighter than the popup */
+	.item-popup-stats
+	{
+		background: rgba(255, 255, 255, 0.07);
+		padding: 0.45rem 0.7rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.ips-row
+	{
+		display: grid;
+		grid-template-columns: 9.5em 1fr 2.6em;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 1px 0;
+		font-size: 0.78rem;
+	}
+
+	.ips-name
+	{
+		color: rgba(255, 255, 255, 0.7);
+		text-align: right;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.ips-bar
+	{
+		height: 9px;
+		background: rgba(255, 255, 255, 0.14);
+		overflow: hidden;
+	}
+
+	.ips-bar.none
+	{
+		background: none;
+	}
+
+	.ips-bar span
+	{
+		display: block;
+		height: 100%;
+		background: #fff;
+	}
+
+	.ips-value
+	{
+		text-align: left;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.ips-row.total
+	{
+		margin-top: 3px;
+		padding-top: 3px;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		font-weight: 500;
+	}
+
+	/* socket sections (intrinsic, perks, mods, cosmetics) */
+	.item-popup-section
+	{
+		padding: 0.35rem 0.7rem 0.25rem;
+		background: rgba(255, 255, 255, 0.035);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+	}
+
+	.item-popup-section-title
+	{
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: rgba(255, 255, 255, 0.5);
+		margin-bottom: 0.15rem;
+	}
+
+	.item-popup-plug-name
+	{
+		font-weight: 400;
+	}
+
+	.item-popup-plug-type
+	{
+		font-size: 0.7rem;
+		color: rgba(255, 255, 255, 0.45);
+	}
+
+	.item-popup-row.plug .item-popup-icon
+	{
+		width: 26px;
+		height: 26px;
+	}
+
+	.item-popup-row.plug.small .item-popup-icon
+	{
+		width: 20px;
+		height: 20px;
+	}
+
+	/* flavor text: black panel at the very bottom */
+	.item-popup-flavor
+	{
+		background: #000;
+		padding: 0.6rem 0.75rem;
+		font-style: italic;
+		font-size: 0.78rem;
+		color: rgba(255, 255, 255, 0.7);
+		white-space: pre-line;
+	}
+
+	html.no-anim .item-popup-stats   { background: #1a1a22 !important; }
+	html.no-anim .item-popup-section { background: #121219 !important; }

@@ -1,156 +1,98 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>D2 TeamInv</title>
-	    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- font -->
-        <meta charset="utf-8">
-        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap" rel="stylesheet" type="text/css">
-    <!-- favicon -->
-        <link rel="apple-touch-icon" sizes="180x180" href="css/images/ico/favicon180.png">
-        <link rel="icon" type="image/png" sizes="32x32" href="css/images/ico/favicon32.png">
-        <link rel="icon" type="image/png" sizes="16x16" href="css/images/ico/favicon16.png">
-    <!-- css -->
-		<link rel="stylesheet" href="css/style.css">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="referrer" content="no-referrer">
+	<title>D2 TeamInv</title>
+	<!-- font -->
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+	<!-- favicon -->
+	<link rel="apple-touch-icon" sizes="180x180" href="css/images/ico/favicon180.png">
+	<link rel="icon" type="image/png" sizes="32x32" href="css/images/ico/favicon32.png">
+	<link rel="icon" type="image/png" sizes="16x16" href="css/images/ico/favicon16.png">
+	<!-- css -->
+	<script src="js/early.js"></script>
+	<link rel="stylesheet" href="css/style.css">
 </head>
 
 <body id="body">
-	<!-- Notification System -->
-	<div id="notificationContainer" class="notification-container"></div>
-	
+	<!-- Background effect (settings > Animations); hidden when "none" -->
+	<canvas id="bgEffects" class="bg-effects" aria-hidden="true" hidden></canvas>
+	<!-- Notifications -->
+	<div id="notificationContainer" class="notification-container" aria-live="polite"></div>
+
+	<!-- Loading screen -->
 	<div class="loadingFrame" id="loadingFrame">
-		<div class="loading-particles">
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-			<div class="particle"></div>
-		</div>
+		<div class="loading-particles"></div>
 		<div class="loading-container">
 			<div class="loading-logo">
-				<img src="css/images/ico/favicon.ico" alt="D2 TeamInv Logo">
+				<img src="css/images/ico/favicon512.png" alt="D2 TeamInv Logo" width="120" height="120">
 			</div>
 			<div class="loading-progress">
 				<div class="loading-progress-bar" id="loadingProgressBar"></div>
 			</div>
 			<div class="loading-text" id="loadingText">Initializing...</div>
+			<button type="button" class="loading-retry" id="loadingRetry" hidden>Retry</button>
 			<div class="loading-subtext">Destiny 2 Team Inventory</div>
 		</div>
 	</div>
-	<div class="loginFrame closed" id="loginFrame">
-	<div class="loginOverlay" onclick="closeLoginFrame()"></div>
-	<div class="loginWindow">
-		<div class="loginContent" align="center" onclick="openOauthPopup()">
-			<i class="bx bx-id-card" id="loginButton">
-				<span></span><span></span><span></span><span></span><a>Login</a>
-			</i>
-		</div>
-	</div>
-</div>
+
+	<!-- About -->
 	<div class="aboutFrameOuter closed">
 		<div class="aboutFrame">
+			<div>quaithemerald</div>
 			<div>
-				quaithemerald
+				<a href="https://github.com/quaithemerald" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-github.svg" alt="GitHub"></a>
+				<a href="https://www.bungie.net/7/en/User/Profile/254/22269674/quaithemerald" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-bungie.svg" alt="Bungie.net"></a>
 			</div>
+			<div>knighToFdemonS</div>
 			<div>
-				<a href="https://github.com/quaithemerald" target="_blank"><img href src="css/images/social-1_logo-github.svg"></img></a>
-				<a href="https://www.bungie.net/7/en/User/Profile/254/22269674/quaithemerald" target="_blank"><img href src="css/images/social-1_logo-bungie.svg"></img></a>
-				<img src="css/images/social-1_logo-reddit.svg"></img>
-				<img src="css/images/social-1_logo-twitter.svg"></img>
-				<img src="css/images/social-1_logo-youtube.svg"></img>
+				<a href="https://github.com/knightofdemons" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-github.svg" alt="GitHub"></a>
+				<a href="https://www.bungie.net/7/en/User/Profile/254/17210660/H%C3%BChnchen%20S%C3%BC%C3%9F-Sauer%207,99%E2%82%AC" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-bungie.svg" alt="Bungie.net"></a>
+				<a href="https://www.reddit.com/user/knighToFdemonS" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-reddit.svg" alt="Reddit"></a>
+				<a href="https://x.com/_knighToFdemonS" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-twitter.svg" alt="X (Twitter)"></a>
+				<a href="https://www.youtube.com/channel/UC_JcSgou_trn3-aZIPIYDCA" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-youtube.svg" alt="YouTube"></a>
 			</div>
+			<div>&nbsp;</div>
+			<div>Project - Media</div>
 			<div>
-				knighToFdemonS
+				<a href="https://github.com/TFS-Tools/Destiny-2-TeamInventory" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-github.svg" alt="GitHub"></a>
+				<a href="https://x.com/d2teaminv" target="_blank" rel="noopener"><img class="link" src="css/images/social-1_logo-twitter.svg" alt="X (Twitter)"></a>
 			</div>
-			<div>
-				<a href="https://github.com/knightofdemons" target="_blank"><img href src="css/images/social-1_logo-github.svg"></img></a>
-				<a href="https://www.bungie.net/7/en/User/Profile/254/17210660/H%C3%BChnchen%20S%C3%BC%C3%9F-Sauer%207,99%E2%82%AC" target="_blank"><img href src="css/images/social-1_logo-bungie.svg"></img></a>
-				<a href="https://www.reddit.com/user/knighToFdemonS" target="_blank"><img href src="css/images/social-1_logo-reddit.svg"></img></a>
-				<a href="https://twitter.com/_knighToFdemonS" target="_blank"><img href src="css/images/social-1_logo-twitter.svg"></img></a>
-				<a href="https://www.youtube.com/channel/UC_JcSgou_trn3-aZIPIYDCA" target="_blank"><img href src="css/images/social-1_logo-youtube.svg"></img></a>
-			</div>
-			<div>
-				&nbsp;
-			</div>
-			<div>
-				Project - Media
-			</div>
-			<div>
-				<a href="https://github.com/knightofdemons/Destiny-2-TeamInventory" target="_blank"><img href src="css/images/social-1_logo-github.svg"></img></a>
-				<img src="css/images/social-1_logo-paypal.svg"></img>
-				<img src="css/images/social-1_logo-reddit.svg"></img>
-				<a href="https://twitter.com/d2teaminv" target="_blank"><img href src="css/images/social-1_logo-twitter.svg"></img></a>
-			</div>
-			<div style="font-size: 14px">
-				<p>Thanks to DIM, D2Checklist and DestinyTracker for inspriation (not affiliated).</p>
-				<p>Including ressources from Bungie.net, flagicons.lipis.dev and boxicons.com</p>
-				<p>Please report bugs here: <a href="https://github.com/knightofdemons/Destiny-2-TeamInventory/issues" target="_blank">Github-Issues</a></p>
+			<div class="aboutText">
+				<p>Thanks to DIM, D2Checklist and DestinyTracker for inspiration (not affiliated).</p>
+				<p>Including resources from Bungie.net, flagicons.lipis.dev and boxicons.com</p>
+				<p>Please report bugs here: <a href="https://github.com/TFS-Tools/Destiny-2-TeamInventory/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
+				<p>Not affiliated with Bungie. Destiny is a registered trademark of Bungie, Inc.</p>
+				<p class="aboutVersion">Version <span id="appVersion"></span> · <a href="https://github.com/TFS-Tools/Destiny-2-TeamInventory/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></p>
 			</div>
 		</div>
 	</div>
-<div class="sidebar open">
-	<div class="sidebar-content">
-		<div class="sidebar-logo-details">
-			<img src="css/images/ico/favicon.ico"></img>
-			<div class="sidebar-logo_name">&nbsp; D2 TeamInv</div>
-			<i class="bx bx-menu" id="sidebar-btn"></i>
-		</div>
-		<ul class="nav-list">
-			<li>
-				<div class="search-input">
-					<input type="search" id="searchAcc" placeholder="Search Destiny-Account...">
-					<ul>
-						<div class="autocom-box">
-							<!-- searchresults will be inserted here -->
-						</div>
-					</ul>
-				</div>
-			</li>
-		</ul>
-		<ul class="nav-symbols">
-			<a href="#anch-exos" id="anchorExo" class="sidebarAnchors" onclick="anchBtnChange('anchorExo')">
+
+	<!-- Sidebar -->
+	<div class="sidebar open">
+		<div class="sidebar-content">
+			<div class="sidebar-logo-details">
+				<a class="sidebar-logo-link" href="https://github.com/TFS-Tools/Destiny-2-TeamInventory" target="_blank" rel="noopener noreferrer" title="GitHub">
+					<img src="css/images/ico/favicon180.png" alt="" width="32" height="32">
+					<div class="sidebar-logo_name">&nbsp; D2 TeamInv</div>
+				</a>
+				<i class="bx bx-menu-alt-right" id="sidebar-btn" data-action="toggle-sidebar" role="button" tabindex="0"></i>
+			</div>
+			<ul class="nav-list">
+				<li>
+					<div class="search-input">
+						<input type="search" id="searchAcc" autocomplete="off" spellcheck="false" data-i18n-placeholder="searchPlaceholder" placeholder="Name#1234">
+						<ul class="autocom-box">
+							<!-- search results -->
+						</ul>
+					</div>
+				</li>
+			</ul>
+			<ul class="nav-symbols">
+			<a href="#anch-exos" id="anchorExo" class="sidebarAnchors" data-action="anchor" data-section="anch-exos">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 336.57474 313.56291">
 					<g style="fill: #fff">
 						<path d="M275.93807,37.02671c6.3986-.70986,10.12222,1.65448,13.29352,7.79339,6.29546,12.18652,14.03784,23.62023,21.04106,35.44865,4.7315,7.99157,9.183,16.14831,13.82991,24.19066,5.3055,9.18229,10.52607,18.42028,16.10416,27.43573,2.96018,4.7843,2.79412,8.971-.57913,13.29507q-26.35107,33.77844-52.65792,67.5914c-4.62335,5.94662-7.94929,6.04047-14.28913,2.12711-11.69726-7.22041-23.78833-13.80139-35.68749-20.69687q-18.90561-10.9557-37.75233-22.01287c-3.84569-2.25674-8.16416-4.11676-11.20908-7.20157-2.498-2.53073-4.80271-6.59369-4.83968-10.003-.35031-32.32256-.15168-64.65071-.23611-96.97692-.01307-5.01414,1.36124-8.33751,6.89116-9.10756,26.05376-3.62791,52.09088-7.375,78.13787-11.05181C270.6225,37.4858,273.28638,37.29939,275.93807,37.02671Z" transform="translate(-7.95468 -9.98094)"/>
@@ -162,15 +104,15 @@
 					</g>
 				</svg>
 			</a>
-			<a href="#anch-equip" id="anchorInv" class="sidebarAnchors" onclick="anchBtnChange('anchorInv')">
-				<svg  id='anchInv' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495.03493 536.4638">
+			<a href="#anch-equip" id="anchorInv" class="sidebarAnchors" data-action="anchor" data-section="anch-equip">
+				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495.03493 536.4638">
 					<g style="fill: #fff">
 						<path d="M331.15775,376.48465c-3.29056-1.74585-6.006-2.74732-8.20785-4.4234-19.981-15.20975-40.193-30.14283-59.67221-45.97525-12.08854-9.82538-23.09632-20.99335-34.38636-31.77115-1.3302-1.26984-1.93133-3.88788-1.932-5.88123q-.02985-92.71779.1813-185.43562a136.00823,136.00823,0,0,1,.69895-15.45233c.244-2.09453,1.85775-4.05878,2.96154-6.01857C234.729,74.553,238.81107,67.66394,242.642,60.63759A102.03244,102.03244,0,0,1,277.81638,22.728a192.6083,192.6083,0,0,1,28.605-15.01955A95.94509,95.94509,0,0,1,343.25974.069c16.934-.02616,34.26422-.67851,50.683,2.6239,13.60456,2.73638,27.09372,9.32313,38.88486,16.91918,12.98819,8.36724,24.20215,19.59024,35.71066,30.09332,3.67011,3.34944,6.109,8.20787,8.58808,12.66672,4.2315,7.611,8.05011,15.45163,12.04053,23.19661a5.00807,5.00807,0,0,1,.64465,1.34367c1.71155,10.5064,4.75592,21.005,4.85364,31.53008.52758,56.81306.32544,113.633.35766,170.45048.00074,1.31653-.20056,2.63318-.29889,3.8425-34.18765,29.59366-69.47427,57.41745-107.36569,84.18366-1.24539-3.54929-2.38013-5.28656-2.38879-7.02939-.165-33.31635-.477-66.63663-.08374-99.94815.11471-9.71674,2.27066-19.41556,3.62539-29.10379a6.63187,6.63187,0,0,1,1.81223-3.44281c13.24554-13.4765,26.57285-26.87262,39.84418-40.32389,5.24936-5.32052,10.628-10.53729,15.55471-16.14654,6.63727-7.55689,6.53434-23.92267-.8005-30.69386-3.08066-2.844-8.20291-4.63858-12.48169-4.81116-14.63953-.59041-29.31662-.24594-43.97937-.2659-4.60834-.00627-6.27448,2.41125-7.5604,6.82014-4.63995,15.90825-1.77,32.09339-2.45925,48.12464-.24762,5.76013-2.08255,8.18985-7.952,7.94754-7.31854-.3021-14.659-.03815-21.98926-.1012-5.71136-.04907-8.60339-3.112-8.6698-8.73215-.10626-8.99539.15372-18.00122-.1853-26.9859a148.71815,148.71815,0,0,0-2.10648-21.69473c-.38974-2.08362-3.93243-5.04858-6.08709-5.09752-16.81772-.38206-33.64963-.19668-50.4765-.08526-6.02781.03993-8.99183,4.58027-11.87528,8.86486-3.88831,5.77771-3.56226,20.149,1.34543,25.0234,10.22369,10.15438,21.1633,19.58377,31.5404,29.58932,7.27619,7.01569,13.76841,14.864,21.22135,21.672,10.31467,9.42206,8.27038,22.027,8.52942,33.42868.80969,35.63632.40091,71.30047.417,106.95386C332.15354,372.28808,331.66962,373.695,331.15775,376.48465Zm107.72067-50.144q-.86852-1.36308-1.737-2.7261c-4.48492,2.29517-9.046,4.45435-13.43859,6.91434-8.6543,4.84668-17.21515,9.86017-25.81467,14.80468q-1.27593-.61592-2.55188-1.23181.87414,4.87042,1.74835,9.74085c2.80911-.66629,6.13049-.59525,8.33728-2.12845,8.85394-6.15125,17.3815-12.77438,25.987-19.2796C433.9705,330.49817,436.39246,328.37707,438.87842,326.34063Zm-152.2583-.31964c-1.292,6.57917,26.86414,28.88855,33.68531,28.59726,3.07959-4.7507,3.0411-11.80386-.27964-14.82583l-5.05185,3.29779Z"/>
 						<path d="M197.15017,293.50091c-4.66881-2.68319-8.71823-5.01043-12.76764-7.33764L183.0152,287.395c1.1354,1.61013,1.99334,3.55017,3.45153,4.77646,8.92215,7.50326,18.03666,14.77746,26.97487,22.262,6.73693,5.64127,6.66226,5.73047,11.58078,15.8576,4.89471-2.18991,9.83386-4.39965,15.16644-6.78546,4.594,7.235-.32678,11.50244-5.27725,18.58048,2.25427,1.09475,4.83267,1.79532,6.71475,3.34274,33.71112,27.717,67.474,55.375,100.84949,83.49231,5.58545,4.70551,10.32043,10.47845,18.21814,9.11407,7.41149-1.28027,9.7709,3.86,13.98886,8.65662l-74.748,89.772c-2.35422-4.56042-4.10251-7.8089-5.71951-11.12146-1.39255-2.85272-2.06049-6.27575-4.05234-8.57873-5.94891-6.87818-5.87054-14.78223-5.37665-23.09406.9252-15.57116,1.73505-31.15936,2.04288-46.75128.0997-5.05108-2.26779-8.73736-7.90094-11.27112-5.31122-2.389-9.27725-7.79712-13.79031-11.92611-8.32245-7.61417-16.58832-15.29038-24.93073-22.88254a44.37092,44.37092,0,0,0-7.359-5.9689c-2.699-1.55106-5.954-2.09806-8.81937-3.405-3.97647-1.81375-8.21051-3.417-11.60992-6.04673-3.76038-2.90887-6.11255-2.80157-9.19946.77878-5.05911,5.868-8.03371,12.19031-8.56377,20.14777-.27669,4.15372-2.54733,8.674-5.15927,12.075a295.18225,295.18225,0,0,1-21.23746,25.06342c-5.68919,5.90863-12.94973,9.2752-22.30826,6.44329-9.51687,11.36939-19.16082,22.89063-28.66883,34.24945-9.081-2.3186-15.93224-6.41308-20.91314-14.50177,9.47579-11.43957,18.86591-22.77569,28.85155-34.83081-1.14012-1.42956-2.176-3.26855-3.69073-4.53448-6.643-5.55164-13.62674-10.70972-20.09442-16.45255-5.58434-4.95846-10.73983-10.41723-15.90455-15.827-8.19549-8.58435-6.5961-18.0249-2.35066-27.8039a128.56,128.56,0,0,0,4.83116-14.064c2.0123-6.65805,3.82152-13.378,5.68016-20.08179,1.9861-7.16357,4.10811-14.29681,5.81856-21.52658.93041-3.93265-.70453-6.61108-4.46011-8.9592-5.885-3.67953-11.19208-8.31-16.61093-12.70184-7.24589-5.87256-14.38957-11.8725-21.51129-17.8956-1.07017-.90506-1.78239-2.23334-3.27263-4.15595l5.38155-3.49438c-2.69187-3.26871-5.0151-6.08975-7.8014-9.47311,2.012-2.2237,3.67333-4.05988,5.71844-6.32019,10.1402,8.41491,19.69986,16.34811,29.56763,24.53695,1.32875-.72232,2.52854-1.37451,5.26293-2.86093l-33.647-28.124c.22749-2.31021.4198-4.26319.69344-7.04212-4.23325-3.60147-8.683-7.54846-13.30172-11.28662-14.61816-11.83114-29.3774-23.4906-43.8319-35.51715-1.394-1.15982-2.2295-5.54016-1.31109-6.50082,4.66233-4.87668,9.989-9.11832,15.08284-13.58243l-.78976-1.70868c1.691.85609,3.611,1.43436,5.03791,2.61078Q44.005,192.10175,68.152,212.29754c3.80553,3.17612,7.42223,6.72147,11.5704,3.75794,18.24671,6.49621,31.42894,18.70834,45.24469,30.12173,6.578,5.43418,14.058,9.78546,21.209,14.50659.98028.64716,2.42343.59321,3.84578.90647.47412-1.3306,1.272-2.381,1.0395-3.09668-3.16177-9.73261,5.36154-13.40158,10.11432-18.71784,1.31394-1.46972,6.32668-1.76086,7.97363-.46762,13.06887,10.262,25.71431,21.062,38.53679,31.6398,3.868,3.19086,3.53366,6.33057.43131,9.80939C204.59141,284.71121,201.19846,288.78372,197.15017,293.50091ZM162.492,365.18911l-1.8064-1.82794a45.39817,45.39817,0,0,1,3.3927-5.478c2.40639-2.91736,2.15113-5.64234-.56227-7.86533q-16.20643-13.27729-32.63154-26.28674c-4.008-3.17661-7.71686-2.45859-9.62815,2.33786-3.29408,8.26669-6.21675,16.68567-9.13737,25.09558-2.81587,8.1083-5.86636,16.17386-8.0069,24.46646-1.92473,7.45663-4.36206,15.51849,2.781,21.88028,6.58293,5.86294,13.30669,11.58774,20.22834,17.04367,4.92169,3.87942,9.2405,3.04339,13.28617-1.89249,5.27047-6.43011,10.69794-12.74316,15.7029-19.37448,2.47424-3.27817,4.15308-7.15671,6.0195-10.4588,4.429-4.159,9.54027-7.79407,12.90659-12.64108,1.54055-2.2182.834-7.72113-.98362-10.12085-2.39109-3.15686-5.05331.10379-7.16864,2.3674C165.74377,363.65509,163.97654,364.29,162.492,365.18911Z"/>
 						</g>
 				</svg>
 			</a>
-			<a href="#anch-vault" id="anchorVault" class="sidebarAnchors" onclick="anchBtnChange('anchorVault')">
+			<a href="#anch-vault" id="anchorVault" class="sidebarAnchors" data-action="anchor" data-section="anch-vault">
 				<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 561.03675 369.02724">
 					<g style="fill: #fff">
 						<path d="M437.04409,216.68246,572.53068,82.86371l1.20821.26371a38.89181,38.89181,0,0,1,.631,4.92547c.05085,12.00345-.08034,24.00861.08308,36.01a10.71335,10.71335,0,0,1-3.48061,8.35709Q513.24214,190.2072,455.643,248.12522c-21.01871,21.09334-41.904,42.32316-63.14995,63.18534a137.64789,137.64789,0,0,1-52.69758,32.29052,140.85686,140.85686,0,0,1-57.58691,6.765c-37.0438-3.08958-67.49564-18.92026-93.42552-45.12744Q103.15753,218.69746,16.966,132.71666c-.93677-.94-1.81285-1.94052-2.72925-2.9257V83.68164l1.09606-.55362L148.88109,217.37781l1.61359-.22644c-2.41865-60.11763,22.213-105.90077,73.00352-136.82222,24.80909-15.10387,52.6999-19.97766,81.57845-17.992,39.60108,2.72294,71.7931,20.504,97.6577,50.0109C428.79975,142.0841,439.17133,177.33989,437.04409,216.68246ZM294.22578,95.17436c-61.76439.52866-110.29839,48.489-110.83973,110.14982-.55967,63.7472,48.98787,111.8285,109.59285,112.34317,61.33478.52084,111.02888-48.05227,111.317-110.596C404.58505,144.29812,355.40141,95.96253,294.22578,95.17436Z" transform="translate(-13.62346 -22.19183)"/>
@@ -181,112 +123,93 @@
 					</g>
 				</svg>
 			</a>
-		</ul>
-		<h3><i class="bx bx-bookmarks"></i></h3>
-		<ul class="nav-list">
-			<div class="manual-add-buttons">
-				<button onclick="addPlayerDirect('4611686018471653494', '3')">Add Hühnchen</button> 
-				<button onclick="addPlayerDirect('4611686018489703844', '3')">Add Quaith</button> 
-				<button onclick="addPlayerDirect('4611686018491598431', '3')">Add Drasuk</button>
+			</ul>
+			<h3><i class="bx bx-bookmarks"></i></h3>
+			<div class="nav-list">
+				<ul class="playerBucket" id="playerBucket"></ul>
 			</div>
-			<ul class="playerBucket" id="playerBucket">
-		</ul>  
-		<div class="settingsBar">
-			<div class="settingsSubMenu">
-				<div id="lang-btn-div"><span class="flag-icon flag-icon-en lang-btn" id="lang-btn"></span><a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;</a><i id="settingsAbout" class="bx bxs-info-circle" onClick="showSettingsAbout()"></i></div>
-					<div class="language-options">
-						<div class="lang-opt" id="de" onclick="setLang('de')"><span class="flag-icon flag-icon-de"></span>&nbsp; Deutsch</div>
-						<div class="lang-opt act" id="en" onclick="setLang('en')"><span class="flag-icon flag-icon-en"></span>&nbsp; English</div>
-						<div class="lang-opt" id="es" onclick="setLang('es')"><span class="flag-icon flag-icon-es"></span>&nbsp; Español</div>
-						<div class="lang-opt" id="es-mx" onclick="setLang('es-mx')"><span class="flag-icon flag-icon-es-mx"></span>&nbsp; Español (México)</div>
-						<div class="lang-opt" id="fr" onclick="setLang('fr')"><span class="flag-icon flag-icon-fr"></span>&nbsp; Français</div>
-						<div class="lang-opt" id="it" onclick="setLang('it')"><span class="flag-icon flag-icon-it"></span>&nbsp; Italiano</div>
-						<div class="lang-opt" id="ja" onclick="setLang('ja')"><span class="flag-icon flag-icon-ja"></span>&nbsp; 日本語</div>
-						<div class="lang-opt" id="ko" onclick="setLang('ko')"><span class="flag-icon flag-icon-ko"></span>&nbsp; 한국어</div>
-						<div class="lang-opt" id="pl" onclick="setLang('pl')"><span class="flag-icon flag-icon-pl"></span>&nbsp; Polski</div>
-						<div class="lang-opt" id="pt-br" onclick="setLang('pt-br')"><span class="flag-icon flag-icon-pt-br"></span>&nbsp; Português (Brasil)</div>
-						<div class="lang-opt" id="ru" onclick="setLang('ru')"><span class="flag-icon flag-icon-ru"></span>&nbsp; Русский</div>
-						<div class="lang-opt" id="zh-chs" onclick="setLang('zh-chs')"><span class="flag-icon flag-icon-zh-chs"></span>&nbsp; 简体中文</div>
-						<div class="lang-opt" id="zh-cht" onclick="setLang('zh-cht')"><span class="flag-icon flag-icon-zh-cht"></span>&nbsp; 繁體中文</div>
+			<div class="settingsBar">
+				<div class="settingsSubMenu">
+					<div id="lang-btn-div">
+						<span class="flag-icon flag-icon-en lang-btn" id="lang-btn" data-action="toggle-lang" role="button" tabindex="0"></span>
+						<a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;</a>
+						<i id="settingsAbout" class="bx bxs-info-circle" data-action="toggle-about" role="button" tabindex="0"></i>
 					</div>
-				<div class="settingsSubMenuBtns" onClick="clearData()"><i id="settingsClearData" class="bx bxs-trash"></i>&nbsp; Clear Cache</div>
-				<div class="settingsSubMenuBtns" onClick="showTheme()"><i id="settingsThemesBtn" class="bx bxs-square-rounded"></i>&nbsp; Themes</div>
-					<div class="settingsThemes">
-						<div class="theme-opt act" id="red" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="blue" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="green" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="yellow" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="orange" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="purple" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="black" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
-						<div class="theme-opt" id="white" onclick="setTheme(this)"><i class="bx bxs-square-rounded"></i></div>
+					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsNoAnim"><span data-i18n="disableAnimations">Disable Animations</span></label>
+					<div class="settingsSubMenuBtns" data-action="toggle-anims" role="button" tabindex="0"><i id="settingsAnimsBtn" class="bx bx-atom"></i><span data-i18n="animations">Animations</span></div>
+					<div class="settingsSubMenuBtns" data-action="toggle-themes" role="button" tabindex="0"><i id="settingsThemesBtn" class="bx bxs-palette"></i><span data-i18n="themes">Themes</span></div>
+					<div class="settingsSubMenuBtns slider" data-i18n-title="iconSize">
+						<i id="settingsIconsize" class="bx bx-zoom-in"></i>
+						<span class="size-slider-wrap"><input id="settingsIconsizeSlider" type="range" min="0.5" max="2" step="0.01" value="1.0" aria-label="Icon size"></span>
 					</div>
-				<div class="settingsSubMenuBtns">
-					<i id="settingsIconsize" class="bx bx-image-add"></i>&nbsp; 
-					<input onInput="setIconsize(this.value)" onChange="setIconsize(this.value)" id="settingsIconsizeSlider" type="range" min="0.5" max="2" step="0.1" value="1.0">
+					<div class="settingsSubMenuBtns" data-action="clear-cache" role="button" tabindex="0"><i id="settingsClearData" class="bx bxs-trash"></i><span data-i18n="clearCachedData">Clear cache</span></div>
+				</div>
+				<div class="language-options"></div>
+				<div class="settingsThemes">
+					<div class="theme-opt" id="red" data-action="set-theme" data-theme="red" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="blue" data-action="set-theme" data-theme="blue" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="green" data-action="set-theme" data-theme="green" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="yellow" data-action="set-theme" data-theme="yellow" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="orange" data-action="set-theme" data-theme="orange" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="purple" data-action="set-theme" data-theme="purple" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="black" data-action="set-theme" data-theme="black" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+					<div class="theme-opt" id="white" data-action="set-theme" data-theme="white" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
+				</div>
+				<div class="settingsAnimations">
+					<div class="anim-opt" data-action="set-anim" data-anim="none" role="button" tabindex="0"><canvas class="anim-preview" data-anim="none"></canvas><span data-i18n="anim_none">none</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="rise" role="button" tabindex="0"><canvas class="anim-preview" data-anim="rise"></canvas><span data-i18n="anim_rise">rise</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="snow" role="button" tabindex="0"><canvas class="anim-preview" data-anim="snow"></canvas><span data-i18n="anim_snow">snow</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="rain" role="button" tabindex="0"><canvas class="anim-preview" data-anim="rain"></canvas><span data-i18n="anim_rain">rain</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="stars" role="button" tabindex="0"><canvas class="anim-preview" data-anim="stars"></canvas><span data-i18n="anim_stars">stars</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="fire" role="button" tabindex="0"><canvas class="anim-preview" data-anim="fire"></canvas><span data-i18n="anim_fire">fire</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="cyber" role="button" tabindex="0"><canvas class="anim-preview" data-anim="cyber"></canvas><span data-i18n="anim_cyber">cyber</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="matrix" role="button" tabindex="0"><canvas class="anim-preview" data-anim="matrix"></canvas><span data-i18n="anim_matrix">matrix</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="fireflies" role="button" tabindex="0"><canvas class="anim-preview" data-anim="fireflies"></canvas><span data-i18n="anim_fireflies">fireflies</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="void" role="button" tabindex="0"><canvas class="anim-preview" data-anim="void"></canvas><span data-i18n="anim_void">void</span></div>
+				</div>
+				<div class="settingsBtns">
+					<div id="settingsBtnCog" data-action="toggle-settings" role="button" tabindex="0">
+						<i class="bx bx-cog"></i>
+					</div>
+					<div id="settingsBtnFireteam" data-action="open-fireteam" data-i18n-title="openFireteam" role="button" tabindex="0">
+						<i class="bx bx-group"></i>
+					</div>
+					<div class="settingsLogBtns">
+						<i id="settingsLogin" data-action="show-login" data-i18n-title="login" class="bx bx-log-in" role="button" tabindex="0"></i>
+						<i id="settingsLogout" data-action="logout" data-i18n-title="logout" class="bx bx-log-out bx-rotate-180 closed" role="button" tabindex="0"></i>
+					</div>
 				</div>
 			</div>
-			<div class="settingsBtns">
-				<div id="settingsBtnCog" onclick="showSettingsSubmenu()">
-					<i class="bx bx-cog"></i>
-				</div>
-				<div class="settingsLogBtns">
-					<i id="settingsLogin" onClick="showLoginFrame()" class="bx bx-log-in"></i>
-					<i id="settingsLogout" onClick="clickLogout()" class="bx bx-log-out bx-rotate-180 closed"></i>
-				</div>
-			</div>
 		</div>
 	</div>
-</div>
-<div id="Main" class="Main">
-	<div id="viewMain" class="viewMain open">
-	</div>
-	<div id="viewPlayerbar" class="viewPlayerbar">
-		
-	</div>
-	<div id="viewFireteam" class="viewFireteam closed">
-		<div class="timerBar"></div>
-		<div id="contentFireteam">
+
+	<!-- Main -->
+	<div id="Main" class="Main sidebar-open">
+		<div id="viewMain" class="viewMain open"></div>
+		<div id="viewFireteam" class="viewFireteam">
+			<div class="fireteam-header" data-i18n="fireteamView">Fireteam View</div>
+			<div class="timerBar"></div>
+			<div id="contentFireteam"></div>
 		</div>
 	</div>
-	<!-- DIM iframe
-		<div id="viewDIM" class="viewDIM">
-			<iframe src="http://app.destinyitemmanager.com" width="100%" height="100%"></iframe>
-		</div>
-	-->
-	
-</div>
+
+	<!-- Item details -->
+	<!-- Background manifest download: 3px bar over the full width, only while active -->
+	<div id="manifestBar" class="manifest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
+
+	<!-- Top zone: hover shows an up arrow, click (or scroll up at the top) opens the fireteam view -->
+	<div id="fireteamTopZone" class="fireteam-top-zone" data-action="open-fireteam" role="button" tabindex="-1" data-i18n-title="fireteamView">
+		<div class="tri-arrow up"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg></div>
+	</div>
+
+	<!-- Bottom zone (fireteam view only): hover shows down arrows, click returns to the main view -->
+	<div id="fireteamBottomZone" class="fireteam-bottom-zone" data-action="close-fireteam" role="button" tabindex="-1" data-i18n-title="exitFireteam">
+		<div class="tri-arrow down"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg></div>
+	</div>
+
+	<div id="itemPopup" class="item-popup" role="dialog" hidden></div>
+
+	<script src="api.js"></script>
+	<script type="module" src="js/app.js"></script>
 </body>
-
-<!-- js -->
-<script src="js/indexdb.js"></script>
-<script src="js/loadingManager.js"></script>
-<script src="js/main.js"></script>
-<script src="js/functions.js"></script>
-<script src="js/oauth.js"></script>
-<script src="api.js"></script>
-<script>
-// Simple initialization - wait for everything to be ready
-let initAttempts = 0;
-const maxAttempts = 10;
-
-function tryInit() {
-    if (initAttempts >= maxAttempts) {
-        console.error('Failed to initialize after maximum attempts');
-        return;
-    }
-    
-    if (window.dbOperations && window.loadingManager) {
-        InitData();
-    } else {
-        initAttempts++;
-        setTimeout(tryInit, 100);
-    }
-}
-
-// Start initialization when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-    setTimeout(tryInit, 50);
-});
-</script>
 </html>

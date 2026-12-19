@@ -1,342 +1,184 @@
-# 🎮 Destiny 2 Team Inventory
+# Destiny 2 Team Inventory
 
-[![Destiny 2](https://img.shields.io/badge/Destiny%202-API%20v2.0-orange?style=for-the-badge&logo=destiny)](https://www.bungie.net/en/Help/Article/45481)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-2.0-blue?style=for-the-badge)](https://github.com/knightofdemons/Destiny-2-TeamInventory/releases)
-[![Languages](https://img.shields.io/badge/Languages-13-yellow?style=for-the-badge)](https://github.com/knightofdemons/Destiny-2-TeamInventory#multilingual-support)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/Version-3.0.0-blue.svg)](CHANGELOG.md)
+[![Bungie API](https://img.shields.io/badge/Bungie%20API-Destiny%202-orange.svg)](https://bungie-net.github.io/multi/index.html)
 
-> **A modern, feature-rich Destiny 2 inventory management application with real-time team coordination capabilities.**
+A web app that shows the Destiny 2 inventories of you and your team on one page:
+exotic collection with catalyst progress, equipment and inventory of each character,
+and the vault. The fireteam view shows the inventories of all members of your
+current in-game fireteam.
 
----
+**Live app:** <https://d2-teamventory.de-maal-dev.workers.dev/>
 
-## 🌟 Features
-
-### 🎯 **Core Functionality**
-- **Real-time Inventory Management** - View and manage your Destiny 2 character inventories
-- **Multi-Platform Support** - Works with Steam, PlayStation, Xbox, and Stadia accounts
-- **Team Coordination** - Fireteam view for real-time team status and coordination
-- **Advanced Search** - Powerful search functionality with auto-complete suggestions
-- **OAuth Integration** - Secure authentication with Bungie.net
-
-### 🎨 **Modern UI/UX**
-- **Responsive Design** - Optimized for desktop, tablet, and mobile devices
-- **Theme Customization** - Multiple color themes with real-time switching
-- **Smooth Animations** - Polished loading screens and transition effects
-- **Intuitive Gestures** - Pull-to-refresh and scroll-based navigation
-- **Accessibility** - Keyboard navigation and screen reader support
-
-### 🌍 **Multilingual Support**
-- **13 Languages** - English, German, Spanish, French, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Chinese (Simplified), Chinese (Traditional), Spanish (Mexico)
-- **Dynamic Translation** - Real-time language switching with persistent settings
-- **Manifest Integration** - Category headlines and item descriptions automatically translated from Bungie manifest
-
-### ⚡ **Performance & Caching**
-- **IndexedDB Storage** - Offline-capable with persistent data storage
-- **Smart Caching** - Manifest and player data cached for optimal performance
-- **Progressive Loading** - Efficient data loading with visual feedback
-- **Memory Management** - Optimized for large inventories and multiple players
+The app is static (HTML, CSS and JavaScript modules). It has no build step and no
+server code. All data stays in your browser.
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Prerequisites
-- Modern web browser (Chrome, Firefox, Safari, Edge)
-- Local web server (XAMPP, Apache, or similar)
-- Bungie.net account for OAuth authentication
+- **Player search**: search by Bungie name (`Name#1234`) or by the start of a name.
+- **Player list**: keep many players in the sidebar; switch with a click or with the
+  left / right arrow keys.
+- **Exotic collection**: all exotic weapons and armor; items you do not have are grey.
+  A ring around a weapon shows the catalyst progress (gold ring = complete).
+- **Characters**: power level, the six character stats, equipment and inventory with
+  perks, mods and masterwork.
+- **Vault**: sorted by weapon slot and armor type.
+- **Item details**: click an item for perks, stats and catalyst state.
+- **Fireteam view**: log in with Bungie.net to see the inventories of all members of
+  your current fireteam. It refreshes every 60 seconds.
+- **13 languages** for game data (all Bungie languages), 12 for the interface.
+- **Themes**: 8 colour themes.
+- **Background animations**: 10 effects, for example snow, fire, Matrix and fireflies.
+- **Disable Animations**: one switch makes the whole app static and solid.
+- **Icon size**: a slider from 50 % to 200 %, with a snap to 100 %.
+- **Fast start**: game data and players are stored in IndexedDB. A new game data
+  version downloads in the background (thin bar at the top).
+- **Works on phones and tablets.**
 
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/knightofdemons/Destiny-2-TeamInventory.git
-   cd Destiny-2-TeamInventory
-   ```
-
-2. **Set up local server**
-   ```bash
-   # Using XAMPP (recommended)
-   # Copy Dev folder to C:\xampp\htdocs\destiny2-inventory\
-   
-   # Or using Python
-   cd Dev
-   python -m http.server 8000
-   ```
-
-3. **Access the application**
-   ```
-   http://localhost/destiny2-inventory/
-   # or
-   http://localhost:8000/
-   ```
-
-### First Time Setup
-
-1. **Configure Settings**
-   - Choose your preferred language and theme
-   - Adjust icon size and display preferences
-   - Settings are automatically saved to local storage
-
-2. **Authenticate with Bungie**
-   - Click the login button in the settings menu
-   - Complete OAuth authentication with your Bungie.net account
-   - OAuth tokens are securely stored locally
-
-3. **Add Players**
-   - Use the search bar to find players by name
-   - Or manually add players using the sidebar buttons
-   - Player data is cached for quick access
+See the [user guide](docs/USER-GUIDE.md) for all functions and keyboard shortcuts.
 
 ---
 
-## 🎮 Usage Guide
+## Quick start (local)
 
-### **Searching for Players**
-- Type a player's name in the search bar
-- Auto-complete suggestions will appear
-- Select a player to load their inventory
+Requirements: Python 3 and a modern browser (Chrome, Edge, Firefox or Safari).
 
-### **Navigating Inventory**
-- **Character Selection** - Switch between characters using the sidebar
-- **Category Filtering** - Filter items by type (weapons, armor, etc.)
-- **Item Details** - Click items to view detailed information
-- **Sorting** - Items are automatically sorted by rarity and power level
+```bash
+git clone https://github.com/TFS-Tools/Destiny-2-TeamInventory.git
+cd Destiny-2-TeamInventory
+python tools/serve.py 8080
+```
 
-### **Fireteam View**
-- **Access** - Scroll up persistently to enter fireteam view
-- **Team Status** - View real-time team information
-- **Exit** - Scroll down to return to main view
-- **Visual Indicators** - Glowing arrows guide navigation
+Open <http://localhost:8080/>.
 
-### **Settings & Customization**
-- **Language** - Switch between 13 supported languages
-- **Theme** - Choose from multiple color schemes
-- **Icon Size** - Adjust inventory item display size
-- **Data Management** - Clear cached data when needed
+`tools/serve.py` serves the `Dev/` folder and applies the same security headers as
+the live site (`Dev/_headers`).
 
----
+> **Do not use port 8000.** For the origin `http://localhost:8000`, Bungie.net
+> sends a short CORS header list, and the browser then blocks search (POST) and all
+> logged-in requests. Port 80, 8080 and `127.0.0.1:8000` work.
 
-## 🛠️ Technical Architecture
+### Login on your own host
 
-### **Frontend Technologies**
-- **HTML5** - Semantic markup with modern features
-- **CSS3** - Advanced styling with CSS Grid, Flexbox, and custom properties
-- **JavaScript (ES6+)** - Modern JavaScript with async/await patterns
-- **IndexedDB** - Client-side database for offline functionality
+The login uses the Bungie.net OAuth client of this project (client id `38180`).
+Bungie sends the login result only to the redirect URL of that client. For a login
+on another address, register your own application at
+<https://www.bungie.net/en/Application>:
 
-### **API Integration**
-- **Bungie API v2.0** - Official Destiny 2 API
-- **OAuth 2.0** - Secure authentication flow
-- **RESTful Endpoints** - Player profiles, inventories, and manifest data
-- **Rate Limiting** - Respectful API usage with caching
+| Field | Value |
+|---|---|
+| OAuth client type | Public |
+| Redirect URL | `https://<your-host>/oauthGetPost` |
+| Scope | Read your Destiny 2 information |
+| Origin header | `https://<your-host>` (the API key works only from this origin) |
 
-### **Data Management**
-- **Manifest System** - Dynamic loading of game definitions
-- **Player Caching** - Efficient storage and retrieval of player data
-- **Settings Persistence** - User preferences saved locally
-- **Offline Support** - Works with cached data when offline
+Then put your API key in `Dev/api.js` and your client id in `Dev/js/config.js`
+(`CLIENT_ID`).
+
+`oauthGetPost.html` must be on the **same origin** as `index.html`: it sends the
+token to the app with `postMessage` to its own origin only.
 
 ---
 
-## 🌍 Multilingual Support
+## Deploy (Cloudflare Pages, free)
 
-The application supports **13 languages** with comprehensive localization:
+1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) →
+   **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
+2. Select the repository `TFS-Tools/Destiny-2-TeamInventory`.
+3. Build settings:
 
-| Language | Code | Status |
-|----------|------|--------|
-| English | `en` | ✅ Complete |
-| German | `de` | ✅ Complete |
-| Spanish | `es` | ✅ Complete |
-| Spanish (Mexico) | `es-mx` | ✅ Complete |
-| French | `fr` | ✅ Complete |
-| Italian | `it` | ✅ Complete |
-| Japanese | `ja` | ✅ Complete |
-| Korean | `ko` | ✅ Complete |
-| Polish | `pl` | ✅ Complete |
-| Portuguese (Brazil) | `pt-br` | ✅ Complete |
-| Russian | `ru` | ✅ Complete |
-| Chinese (Simplified) | `zh-chs` | ✅ Complete |
-| Chinese (Traditional) | `zh-cht` | ✅ Complete |
+   | Setting | Value |
+   |---|---|
+   | Production branch | `main` |
+   | Framework preset | None |
+   | Build command | *(empty)* |
+   | Build output directory | `Dev` |
 
-### **Translation Features**
-- **Dynamic Language Switching** - Change language without page reload
-- **Manifest Integration** - Game content automatically translated
-- **Persistent Settings** - Language preference saved locally
-- **Complete Coverage** - All UI elements and game content translated
+4. Click **Save and Deploy**. Each push to `main` deploys again; other branches get
+   preview URLs.
+5. At Bungie.net, set the origin header to `https://<project>.pages.dev` and the
+   redirect URL to `https://<project>.pages.dev/oauthGetPost`
+   (Cloudflare serves `x.html` as `/x`).
 
----
+`Dev/_headers` sets the security headers (Content-Security-Policy and others) and
+the cache rules. Notes:
 
-## 🎨 Theme System
+- If you add a new external host (fonts, images, API), add it to the
+  Content-Security-Policy, or the browser blocks it.
+- Do not add a `Cross-Origin-Opener-Policy` header: the login popup needs
+  `window.opener`.
+- Any other static host also works; then set the same headers there.
 
-### **Available Themes**
-- **Default** - Classic Destiny 2 color scheme
-- **Dark** - Dark mode for reduced eye strain
-- **Light** - Clean, minimal design
-- **Custom** - User-defined color schemes
+### Release checklist
 
-### **Theme Features**
-- **Real-time Switching** - Instant theme changes
-- **Persistent Storage** - Theme preference saved
-- **CSS Custom Properties** - Efficient theme implementation
-- **Accessibility** - High contrast options available
+1. Update `APP_VERSION` in `Dev/js/config.js` and add an entry to `CHANGELOG.md`.
+2. Test locally with `python tools/serve.py 8080`: search, add player, fireteam view,
+   login, language change, Clear cache.
+3. Commit and push to `main`. Cloudflare deploys automatically.
+4. Create a GitHub release with the tag `v<version>` and the changelog text.
 
 ---
 
-## 🔧 Development
+## Project structure
 
-### **Project Structure**
 ```
 Destiny-2-TeamInventory/
-├── Dev/                    # Development version
-│   ├── index.html         # Main application file
-│   ├── css/               # Stylesheets
-│   │   ├── main.css       # Core styles
-│   │   ├── sidebar.css    # Sidebar components
-│   │   ├── viewSections.css # View layouts
-│   │   └── loginFrame.css # Login interface
-│   ├── js/                # JavaScript modules
-│   │   ├── main.js        # Core application logic
-│   │   ├── functions.js   # Utility functions
-│   │   ├── indexdb.js     # Database operations
-│   │   ├── oauth.js       # Authentication
-│   │   └── loadingManager.js # Loading states
-│   └── css/images/        # Assets and icons
-├── Release/               # Production version
-└── setup-local.md         # Development documentation
+├── Dev/                     # The app (deploy this folder)
+│   ├── index.html           # Single page
+│   ├── oauthGetPost.html    # OAuth redirect target
+│   ├── api.js               # Bungie API key (global "akey")
+│   ├── _headers             # Security and cache headers (Cloudflare format)
+│   ├── css/                 # Styles, icons, images
+│   └── js/                  # ES modules (see docs/ARCHITECTURE.md)
+├── docs/
+│   ├── USER-GUIDE.md        # How to use the app
+│   ├── ARCHITECTURE.md      # How the code works
+│   └── PROJECT-PLAN.md      # Analysis and plan of the 3.0 rebuild
+├── tools/serve.py           # Local server that applies Dev/_headers
+├── Release/                 # Old 2.x copy (not used for deploys)
+├── Archive/                 # Older versions
+├── CHANGELOG.md
+└── LICENSE
 ```
 
-### **Key Components**
+---
 
-#### **Core Application (`main.js`)**
-- Event handling and UI interactions
-- Translation system management
-- Gesture recognition and navigation
-- Settings and theme management
+## Privacy
 
-#### **Data Management (`functions.js`)**
-- API communication with Bungie
-- Player data processing
-- Manifest handling and caching
-- HTML generation for inventory display
-
-#### **Database Operations (`indexdb.js`)**
-- IndexedDB wrapper functions
-- Data persistence and retrieval
-- Cache management and cleanup
-- Settings storage
-
-#### **Authentication (`oauth.js`)**
-- OAuth 2.0 flow implementation
-- Token management and storage
-- Secure API authentication
-- Session handling
+- The app stores all data in the **IndexedDB** of your browser: settings, players,
+  game data and the login token. It uses no cookies and no localStorage.
+- The app sends requests only to Bungie.net. There is no tracking and no analytics.
+- The login token is valid for one hour. "Logout" or "Clear cache" deletes it.
 
 ---
 
-## 🤝 Contributing
+## Troubleshooting
 
-We welcome contributions from the Destiny 2 community! Here's how you can help:
+| Problem | Solution |
+|---|---|
+| "Network error" on search | Do not use port 8000 (see above), or check the Bungie.net status. |
+| Login window shows an error | The redirect URL of the OAuth client must match your host. |
+| Login window does not open | Allow popups for the site. Without popups, the app uses a full-page login. |
+| Old data or wrong language | Settings → Clear cache. |
+| Bungie.net maintenance | The app shows the stored data; try again later. |
 
-### **Reporting Issues**
-- Use the [GitHub Issues](https://github.com/knightofdemons/Destiny-2-TeamInventory/issues) page
-- Include detailed steps to reproduce the problem
-- Provide browser and system information
-- Attach screenshots if relevant
-
-### **Feature Requests**
-- Submit feature requests through GitHub Issues
-- Describe the desired functionality clearly
-- Consider the impact on existing features
-- Discuss implementation approach
-
-### **Code Contributions**
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Make your changes with proper documentation
-4. Test thoroughly across different browsers
-5. Submit a pull request with detailed description
-
-### **Translation Contributions**
-- Help improve existing translations
-- Add support for new languages
-- Review and validate translation accuracy
-- Maintain consistency with game terminology
+Report bugs at <https://github.com/TFS-Tools/Destiny-2-TeamInventory/issues>.
 
 ---
 
-## 📄 License
+## Credits
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+- Developers: knighToFdemonS, quaithemerald
+- Inspiration: DIM, D2Checklist and DestinyTracker (not affiliated)
+- Icons: [Boxicons](https://boxicons.com), flags: [flag-icons](https://flagicons.lipis.dev)
+- Game data and images: [Bungie.net API](https://github.com/Bungie-net/api)
 
-### **Third-Party Resources**
-- **Bungie.net** - Destiny 2 API and game content
-- **Boxicons** - Icon library for UI elements
-- **Flag Icons** - Country flags for language selection
-- **DIM, D2Checklist, DestinyTracker** - Inspiration and reference
+This project is not affiliated with Bungie. Destiny is a registered trademark of
+Bungie, Inc.
 
----
+## License
 
-## 🙏 Acknowledgments
-
-### **Development Team**
-- **quaithemerald** - Project lead and core development
-- **knighToFdemonS** - UI/UX design and feature implementation
-
-### **Community Support**
-- **Destiny 2 Community** - Testing, feedback, and feature suggestions
-- **Bungie.net** - Providing the comprehensive Destiny 2 API
-- **Open Source Contributors** - Libraries and tools that make this possible
-
-### **Inspiration**
-- **DIM (Destiny Item Manager)** - Inventory management concepts
-- **D2Checklist** - Data organization and presentation
-- **DestinyTracker** - Player statistics and tracking
-
----
-
-## 📞 Support & Community
-
-### **Getting Help**
-- **GitHub Issues** - For bug reports and feature requests
-- **Discussions** - For general questions and community chat
-- **Wiki** - For detailed documentation and guides
-
-### **Community Links**
-- **GitHub Repository** - [knightofdemons/Destiny-2-TeamInventory](https://github.com/knightofdemons/Destiny-2-TeamInventory)
-- **Bungie Profile** - [quaithemerald](https://www.bungie.net/7/en/User/Profile/254/22269674/quaithemerald)
-- **Reddit** - [r/DestinyTheGame](https://www.reddit.com/r/DestinyTheGame/)
-
-### **Stay Updated**
-- **Releases** - Check GitHub releases for latest updates
-- **Changelog** - Track feature additions and bug fixes
-- **Roadmap** - See planned features and improvements
-
----
-
-## 🎯 Roadmap
-
-### **Upcoming Features**
-- [ ] **Real-time Team Updates** - Live fireteam status synchronization
-- [ ] **Advanced Filtering** - More granular item filtering options
-- [ ] **Export Functionality** - Export inventory data to various formats
-- [ ] **Mobile App** - Native mobile application development
-- [ ] **API Rate Optimization** - Improved caching and request efficiency
-
-### **Long-term Goals**
-- [ ] **Cross-platform Sync** - Synchronize data across devices
-- [ ] **Community Features** - Player groups and sharing
-- [ ] **Analytics Dashboard** - Player statistics and trends
-- [ ] **Plugin System** - Extensible architecture for custom features
-
----
-
-<div align="center">
-
-**Made with ❤️ by the Destiny 2 Community**
-
-*Guardians make their own fate.*
-
-[![Destiny 2](https://img.shields.io/badge/Destiny%202-API%20v2.0-orange?style=for-the-badge&logo=destiny)](https://www.bungie.net/en/Help/Article/45481)
-[![License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
-
-</div> 
+[MIT](LICENSE)

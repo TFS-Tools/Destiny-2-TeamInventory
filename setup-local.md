@@ -1,3 +1,7 @@
+> **Outdated (version 2.x).** This file is the work log of version 2.x (XAMPP setup,
+> old file names). For version 3.0, see [README.md](README.md),
+> [docs/USER-GUIDE.md](docs/USER-GUIDE.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 # Local Development Setup
 
 ## Server Configuration

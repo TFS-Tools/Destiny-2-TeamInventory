@@ -116,18 +116,6 @@
 		clear: both;
 	}
 	
-	.exo-weapons::after {
-		content: "";
-		display: table;
-		clear: both;
-	}
-	
-	.exo-weapons::after {
-		content: "";
-		display: table;
-		clear: both;
-	}
-	
 	.item-list
 	{
 		float: left;
@@ -137,9 +125,7 @@
 	.itemIconContainer
 	{
 		cursor: help;
-		height: calc(var(--iconSize) + 16);
 		position: relative;
-		width: calc(var(--iconSize) + 16);
 		display: inline-block; /* Ensure consistent sizing */
 		box-sizing: border-box; /* Include borders in sizing */
 		margin: 2px; /* Consistent spacing for all items */
@@ -173,185 +159,8 @@
 		border: none; /* Remove borders from unavailable items */
 	}
 	
-	/* NEW: Catalyst progression border styles - JavaScript-generated border */
-	.itemIconContainer.catalyst-progress {
-		position: relative;
-		/* Make catalyst items slightly smaller to compensate for border visual weight */
-		cursor: help;
-		height: calc(var(--iconSize) + 14); /* 2px smaller than base container */
-		width: calc(var(--iconSize) + 14); /* 2px smaller than base container */
-		margin: 2px; /* Same spacing as base items */
-	}
-	
-	.itemIconContainer.catalyst-progress > img {
-		border: none;
-		box-shadow: none;
-		height: var(--iconSize); /* Same as base image */
-		width: var(--iconSize); /* Same as base image */
-		margin: 2.5px 2.5px; /* Same as base image */
-		z-index: 2; /* Ensure main weapon image appears above catalyst border */
-		position: relative; /* Required for z-index to work */
-	}
-	
-	.itemIconContainer.catalyst-progress .catalyst-border {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		border-radius: 10%;
-		z-index: 1;
-		pointer-events: none;
-		display: block; /* Ensure border is visible */
-		/* Use mask to create border effect - cut out center */
-		mask: radial-gradient(circle at center, transparent calc(var(--iconSize) / 2 - 5px), black calc(var(--iconSize) / 2 - 5px));
-		-webkit-mask: radial-gradient(circle at center, transparent calc(var(--iconSize) / 2 - 5px), black calc(var(--iconSize) / 2 - 5px));
-	}
-	
-	/* Apply conic-gradient background for incomplete catalysts using data attribute */
-	.itemIconContainer.catalyst-progress:not(.completed) .catalyst-border {
-		background: conic-gradient(from 0deg, #ff8c00 0deg, #ff8c00 var(--progression-deg), transparent var(--progression-deg), transparent 360deg);
-	}
-	
-	/* Completed catalysts get a solid golden border */
-	.itemIconContainer.catalyst-progress.completed .catalyst-border {
-		background: #ffd700 !important; /* More distinctive golden yellow */
-		mask: radial-gradient(circle at center, transparent calc(var(--iconSize) / 2 - 5px), black calc(var(--iconSize) / 2 - 5px));
-		-webkit-mask: radial-gradient(circle at center, transparent calc(var(--iconSize) / 2 - 5px), black calc(var(--iconSize) / 2 - 5px));
-	}
+	/* Catalyst ring: see app.css (CATALYST RING) */
 
-	/* Archetype indicators - CSS-based instead of images */
-	.itemIconContainerEnergy.archetype-gunner {
-		background: linear-gradient(45deg, #ff4444, #cc0000) !important;
-		border: 3px solid #ff6666 !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-gunner::before {
-		content: "🔫";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-
-	.itemIconContainerEnergy.archetype-brawler {
-		background: linear-gradient(45deg, #ff8800, #cc6600) !important;
-		border: 3px solid #ffaa44 !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-brawler::before {
-		content: "👊";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-
-	.itemIconContainerEnergy.archetype-specialist {
-		background: linear-gradient(45deg, #44ff44, #00cc00) !important;
-		border: 3px solid #66ff66 !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-specialist::before {
-		content: "⚡";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-
-	.itemIconContainerEnergy.archetype-tank {
-		background: linear-gradient(45deg, #4444ff, #0000cc) !important;
-		border: 3px solid #6666ff !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-tank::before {
-		content: "🛡️";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-
-	.itemIconContainerEnergy.archetype-support {
-		background: linear-gradient(45deg, #ff44ff, #cc00cc) !important;
-		border: 3px solid #ff66ff !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-support::before {
-		content: "💚";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-
-	.itemIconContainerEnergy.archetype-scout {
-		background: linear-gradient(45deg, #ffff44, #cccc00) !important;
-		border: 3px solid #ffff66 !important;
-		border-radius: 50% !important;
-		width: 20px !important;
-		height: 20px !important;
-		position: relative !important;
-		display: block !important;
-	}
-
-	.itemIconContainerEnergy.archetype-scout::before {
-		content: "👁️";
-		position: absolute;
-		top: 50%;
-		left: 50%;
-		transform: translate(-50%, -50%);
-		font-size: 8px;
-		line-height: 1;
-	}
-	
-	/* Old armor system - shows mods instead of archetypes */
-	.itemIconContainerEnergy.archetype-old-armor {
-		background: linear-gradient(45deg, #666666, #444444) !important;
-		border: 2px solid #888888 !important;
-		border-radius: 50% !important;
-		width: 16px !important;
-		height: 16px !important;
-		position: relative !important;
-		display: block !important;
-	}
-	
 	/* Mod icons for old armor */
 	.itemIconContainerEnergy.mod-icon {
 		background: transparent !important;
@@ -575,7 +384,6 @@
 		border-radius: 10px;
 		background: rgba(0, 0, 0, .2);
 		height: max-content;
-		width: calc(100% - var(--sidbar-width));
 	}
 
 

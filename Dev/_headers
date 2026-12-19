@@ -1,0 +1,30 @@
+# Cloudflare Pages response headers
+# Docs: https://developers.cloudflare.com/pages/configuration/headers/
+#
+# Do NOT add a Cross-Origin-Opener-Policy header: the OAuth popup
+# (oauthGetPost.html) needs window.opener to send the token to the app.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com; font-src 'self' data: https://fonts.gstatic.com https://unpkg.com; img-src 'self' data: https://www.bungie.net; connect-src 'self' https://www.bungie.net; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+
+# The OAuth code is in the URL: never cache this page, send no referrer.
+# Cloudflare Pages serves "x.html" as "/x" (pretty URLs), so match both.
+/oauthGetPost.html
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
+/oauthGetPost
+  Cache-Control: no-store
+  ! Referrer-Policy
+  Referrer-Policy: no-referrer
+
+# Images do not change often: cache them for 7 days.
+# HTML, CSS and JS keep the Cloudflare default (always revalidate),
+# so a new deploy is active at once (the files have no hash in the name).
+/css/images/*
+  Cache-Control: public, max-age=604800

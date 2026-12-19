@@ -1,0 +1,770 @@
+/*********************************************************************************/
+/* User interface: sidebar, search, player list, settings, item popup            */
+/*********************************************************************************/
+
+import * as C from './config.js';
+import * as db from './db.js';
+import { state, playerList, setDefs, whenDefs } from './state.js';
+import { t, setLanguage, applyTranslations } from './i18n.js';
+import { api } from './bungie.js';
+import { loadPlayer, isCollected, catalystProgress } from './player.js';
+import { renderPlayer, renderEmpty, renderItemPopup, esc, PLACEHOLDER, relativeTime } from './render.js';
+import { checkDefinitions, updateDefinitions, cancelUpdate } from './manifest.js';
+import { notify } from './notify.js';
+import * as auth from './auth.js';
+import * as fireteam from './fireteam.js';
+import { EFFECT_NAMES, ParticleField, setBackgroundEffect, setAnimationsEnabled } from './effects.js';
+
+const $ = (selector, root = document) => root.querySelector(selector);
+
+const el = {};
+let searchTimer = 0;
+let searchSeq = 0;
+
+/*********************************************************************************/
+/* Init                                                                          */
+/*********************************************************************************/
+
+export function initUI() {
+	Object.assign(el, {
+		sidebar: $('.sidebar'),
+		sidebarBtn: $('#sidebar-btn'),
+		main: $('#Main'),
+		viewMain: $('#viewMain'),
+		searchWrapper: $('.search-input'),
+		searchInput: $('#searchAcc'),
+		suggBox: $('.autocom-box'),
+		playerBucket: $('#playerBucket'),
+		settingsSubMenu: $('.settingsSubMenu'),
+		langOpt: $('.language-options'),
+		langBtn: $('#lang-btn'),
+		themes: $('.settingsThemes'),
+		anims: $('.settingsAnimations'),
+		noAnim: $('#settingsNoAnim'),
+		about: $('.aboutFrameOuter'),
+		loginBtn: $('#settingsLogin'),
+		logoutBtn: $('#settingsLogout'),
+		sizeSlider: $('#settingsIconsizeSlider'),
+		popup: $('#itemPopup')
+	});
+
+	buildLanguageOptions();
+	document.getElementById('appVersion').textContent = C.APP_VERSION;
+
+	document.addEventListener('click', onClick);
+	document.addEventListener('keydown', onKeyDown);
+	document.addEventListener('mousedown', onOutsidePointer);
+	window.addEventListener('scroll', onScroll, { passive: true });
+
+	// Image fallback and fade-in for all images (also images added later).
+	document.addEventListener('error', (event) => {
+		const img = event.target;
+		if (img.tagName !== 'IMG') return;
+		// Small socket icons (archetype, mod, damage type): remove them, no placeholder
+		const socket = img.closest('.mod-icon') || (img.matches('.archetype-icon, .itemIconContainerEnergy, .item-popup-icon') ? img : null);
+		if (socket) { socket.remove(); return; }
+		if (!img.dataset.fallback) {
+			img.dataset.fallback = '1';
+			img.src = PLACEHOLDER;
+		}
+	}, true);
+	document.addEventListener('load', (event) => {
+		if (event.target.tagName === 'IMG') event.target.classList.add('loaded');
+	}, true);
+
+	el.searchInput.addEventListener('input', () => scheduleSearch(el.searchInput.value));
+	el.searchInput.addEventListener('keydown', (event) => {
+		if (event.key === 'Enter') { clearTimeout(searchTimer); searchPlayer(el.searchInput.value); }
+		if (event.key === 'Escape') closeSearch();
+	});
+	el.searchInput.addEventListener('focus', () => { if (el.suggBox.children.length) el.searchWrapper.classList.add('active'); });
+
+	el.sizeSlider.addEventListener('input', () => applyIconSize(snapIconSize(), false));
+	el.sizeSlider.addEventListener('change', () => applyIconSize(snapIconSize(), true));
+
+	el.noAnim.addEventListener('change', () => applyNoAnimations(el.noAnim.checked, true));
+	auth.onAuthChange(updateLoginButtons);
+
+	// Keep the "updated ... ago" texts current.
+	setInterval(updateTimes, 30000);
+
+	// Balloons: move up while the settings menu is open, so they do not cover it.
+	new MutationObserver(placeNotifications).observe(el.settingsSubMenu, { attributes: true, attributeFilter: ['class'] });
+	window.addEventListener('resize', placeNotifications);
+
+	window.addEventListener('offline', () => notify(t('offlineNow'), 'warning', 6000));
+	window.addEventListener('online', () => notify(t('onlineAgain'), 'success', 3000));
+
+	// On small screens the sidebar is an overlay: start with it closed
+	if (window.matchMedia('(max-width: 899px)').matches) el.sidebar.classList.remove('open');
+	updateSidebarState();
+}
+
+function buildLanguageOptions() {
+	el.langOpt.innerHTML = C.LANGUAGES.map(lang =>
+		`<div class="lang-opt" id="lang-${lang.code}" data-action="set-lang" data-lang="${lang.code}" role="button" tabindex="0">` +
+		`<span class="flag-icon flag-icon-${lang.code}"></span>&nbsp; ${esc(lang.name)}</div>`).join('');
+}
+
+/*********************************************************************************/
+/* Event handling                                                                */
+/*********************************************************************************/
+
+const actions = {
+	'toggle-sidebar': () => toggleSidebar(),
+	'anchor': (target, event) => anchorClick(target, event),
+	'add-search': (target) => { closeSearch(true); addPlayer(target.dataset.id, Number(target.dataset.type) || -1); },
+	'show-player': (target) => {
+		showPlayer(target.dataset.pid);
+		if (window.matchMedia('(max-width: 899px)').matches) toggleSidebar(false);
+	},
+	'remove-player': (target, event) => { event.stopPropagation(); removePlayer(target.dataset.pid); },
+	'refresh-player': (target, event) => { event.stopPropagation(); refreshPlayer(target.dataset.pid); },
+	'toggle-settings': () => togglePanel(el.settingsSubMenu),
+	'toggle-lang': () => togglePanel(el.langOpt),
+	'set-lang': (target) => setLang(target.dataset.lang),
+	'toggle-themes': () => { closeAnims(); togglePanel(el.themes); },
+	'toggle-anims': () => { el.themes.classList.remove('open'); toggleAnims(); },
+	'set-anim': (target) => setAnimation(target.dataset.anim),
+	'set-theme': (target) => setTheme(target.dataset.theme),
+	'toggle-about': () => el.about.classList.toggle('closed'),
+	'clear-cache': () => clearCache(),
+	'show-login': () => auth.login(), // opens the Bungie login popup at once
+	'logout': () => { closePanels(); auth.logout(); },
+	'open-fireteam': () => { closePanels(); fireteam.open(); },
+	'close-fireteam': () => fireteam.close(),
+	'refresh-fireteam': () => fireteam.refresh(),
+	'close-popup': () => hidePopup()
+};
+
+function onClick(event) {
+	const actionEl = event.target.closest('[data-action]');
+	if (actionEl && actions[actionEl.dataset.action]) {
+		actions[actionEl.dataset.action](actionEl, event);
+		return;
+	}
+	const tile = event.target.closest('.itemIconContainer[data-kind]');
+	if (tile) {
+		showPopup(tile);
+		return;
+	}
+	if (!event.target.closest('#itemPopup')) hidePopup();
+}
+
+function onKeyDown(event) {
+	const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+	if (event.key === 'Escape') {
+		hidePopup();
+		closePanels();
+		if (fireteam.isOpen()) fireteam.close();
+		return;
+	}
+	if ((event.key === 'Enter' || event.key === ' ') && !typing) {
+		const focused = document.activeElement;
+		if (focused?.matches('[data-action][role="button"], .itemIconContainer[data-kind]')) {
+			event.preventDefault();
+			focused.click();
+			return;
+		}
+	}
+	const menuOpen = [el.settingsSubMenu, el.langOpt, el.themes, el.anims].some(node => node.classList.contains('open')) ||
+		!el.about.classList.contains('closed');
+	const overlay = menuOpen || !el.popup.hidden || !document.getElementById('loadingFrame').classList.contains('closed');
+	if (!typing && !overlay && (event.key === 'ArrowUp' || event.key === 'ArrowDown') && fireteam.handleArrowKey(event)) return;
+	if (typing || fireteam.isOpen()) return;
+	if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+		const ids = [...state.players.keys()];
+		const index = ids.indexOf(state.currentId);
+		const next = event.key === 'ArrowLeft' ? index - 1 : index + 1;
+		if (index !== -1 && next >= 0 && next < ids.length) showPlayer(ids[next]);
+	}
+}
+
+function onOutsidePointer(event) {
+	const inside = [el.langOpt, el.settingsSubMenu, el.themes, el.anims, el.about].some(node => node.contains(event.target)) ||
+		event.target.closest('#settingsBtnCog');
+	if (!inside) closePanels();
+	if (!el.searchWrapper.contains(event.target)) el.searchWrapper.classList.remove('active');
+}
+
+function togglePanel(panel) {
+	panel.classList.toggle('open');
+}
+
+function updateTimes() {
+	document.querySelectorAll('.playerUpdated[data-ts]').forEach(node => {
+		const ts = Number(node.dataset.ts);
+		if (!ts) return;
+		node.querySelector('.upd-time').textContent = relativeTime(ts, true);
+		node.title = t('updated', { t: relativeTime(ts) });
+	});
+}
+
+function placeNotifications() {
+	const box = document.getElementById('notificationContainer');
+	if (!box) return;
+	const menu = el.settingsSubMenu;
+	box.style.bottom = menu.classList.contains('open')
+		? `${Math.round(window.innerHeight - menu.getBoundingClientRect().top + 8)}px` : '';
+}
+
+function closePanels() {
+	el.langOpt.classList.remove('open');
+	el.settingsSubMenu.classList.remove('open');
+	el.themes.classList.remove('open');
+	closeAnims();
+	el.about.classList.add('closed');
+}
+
+/*********************************************************************************/
+/* Background animations (settings > Animations)                                 */
+/*********************************************************************************/
+
+let previews = [];
+
+// Live previews run only while the submenu is open.
+function toggleAnims() {
+	if (el.anims.classList.contains('open')) { closeAnims(); return; }
+	el.anims.classList.add('open');
+	previews = [...el.anims.querySelectorAll('canvas.anim-preview')].map(canvas => {
+		const field = new ParticleField(canvas, { preview: true });
+		field.set(canvas.dataset.anim);
+		return field;
+	});
+}
+
+function closeAnims() {
+	el.anims.classList.remove('open');
+	previews.forEach(field => field.stop());
+	previews = [];
+}
+
+export function applyAnimation(name) {
+	const anim = EFFECT_NAMES.includes(name) ? name : 'none';
+	setBackgroundEffect(anim);
+	el.anims.querySelectorAll('.anim-opt').forEach(node => node.classList.toggle('act', node.dataset.anim === anim));
+	return anim;
+}
+
+const animationsOff = () => document.documentElement.classList.contains('no-anim');
+
+/** "Disable animations" checkbox: stops all CSS animations and the background effect. */
+export function applyNoAnimations(on, save) {
+	const off = !!on;
+	document.documentElement.classList.toggle('no-anim', off);
+	setAnimationsEnabled(!off);
+	el.noAnim.checked = off;
+	state.settings.noAnimations = off;
+	if (save) db.setSetting('noAnimations', off);
+}
+
+async function setAnimation(name) {
+	state.settings.animation = applyAnimation(name);
+	await db.setSetting('animation', state.settings.animation);
+}
+
+/*********************************************************************************/
+/* Sidebar and anchors                                                           */
+/*********************************************************************************/
+
+function toggleSidebar(open) {
+	el.sidebar.classList.toggle('open', open);
+	updateSidebarState();
+}
+
+function updateSidebarState() {
+	const open = el.sidebar.classList.contains('open');
+	el.main.classList.toggle('sidebar-open', open);
+	el.sidebarBtn.classList.toggle('bx-menu', !open);
+	el.sidebarBtn.classList.toggle('bx-menu-alt-right', open);
+	if (!open) closePanels();
+}
+
+const ANCHORS = [
+	{ section: 'anch-exos', anchor: 'anchorExo' },
+	{ section: 'anch-equip', anchor: 'anchorInv' },
+	{ section: 'anch-vault', anchor: 'anchorVault' }
+];
+
+function anchorClick(target, event) {
+	event.preventDefault();
+	const section = document.getElementById(target.dataset.section);
+	if (section) section.scrollIntoView({ behavior: animationsOff() ? 'auto' : 'smooth', block: 'start' });
+	setAnchor(target.id);
+}
+
+function setAnchor(id) {
+	for (const a of ANCHORS) document.getElementById(a.anchor)?.classList.toggle('selected', a.anchor === id);
+}
+
+let scrollRaf = 0;
+function onScroll() {
+	if (scrollRaf) return;
+	scrollRaf = requestAnimationFrame(() => {
+		scrollRaf = 0;
+		hidePopup();
+		let current = ANCHORS[0].anchor;
+		for (const a of ANCHORS) {
+			const section = document.getElementById(a.section);
+			if (section && section.getBoundingClientRect().top < window.innerHeight * 0.35) current = a.anchor;
+		}
+		setAnchor(current);
+	});
+}
+
+/*********************************************************************************/
+/* Search                                                                        */
+/*********************************************************************************/
+
+function scheduleSearch(value) {
+	clearTimeout(searchTimer);
+	searchTimer = setTimeout(() => searchPlayer(value), 500);
+}
+
+function closeSearch(clearInput = false) {
+	el.searchWrapper.classList.remove('active');
+	if (clearInput) {
+		el.searchInput.value = '';
+		el.suggBox.innerHTML = '';
+	}
+}
+
+function resultItem(name, code, membership) {
+	const type = membership.membershipType;
+	const logo = C.PLATFORM_LOGOS.includes(type) ? `<img class="platformLogo" src="css/images/logo${type}.svg" alt="">` : '<i class="bx bx-user"></i>';
+	const fullName = code ? `${name}#${String(code).padStart(4, '0')}` : name;
+	return `<li><div class="sresult" data-action="add-search" data-id="${esc(membership.membershipId)}" data-type="${type}" role="button" tabindex="0">${logo}${esc(fullName)}</div></li>`;
+}
+
+async function searchPlayer(raw) {
+	const input = (raw || '').trim();
+	const seq = ++searchSeq;
+	if (!input) {
+		closeSearch(true);
+		return;
+	}
+	el.suggBox.innerHTML = `<li class="sresult-info">${esc(t('searching'))}</li>`;
+	el.searchWrapper.classList.add('active');
+
+	const match = input.match(/^(.+)#(\d{1,4})$/);
+	const results = [];
+	const seen = new Set();
+	try {
+		if (match) {
+			const memberships = await api.searchExact(match[1].trim(), Number(match[2]));
+			for (const m of memberships) {
+				if (seen.has(m.membershipId)) continue;
+				seen.add(m.membershipId);
+				results.push(resultItem(m.bungieGlobalDisplayName || m.displayName, m.bungieGlobalDisplayNameCode, m));
+			}
+		}
+		const prefix = match ? match[1].trim() : input;
+		const response = await api.searchByPrefix(prefix, 0);
+		for (const user of response.searchResults || []) {
+			const membership = user.destinyMemberships?.[0];
+			if (!membership || seen.has(membership.membershipId)) continue;
+			seen.add(membership.membershipId);
+			results.push(resultItem(user.bungieGlobalDisplayName, user.bungieGlobalDisplayNameCode, membership));
+		}
+	} catch (error) {
+		if (seq !== searchSeq) return;
+		el.suggBox.innerHTML = `<li class="sresult-info error">${esc(error.message)}</li>`;
+		notify(t('searchFailed', { msg: error.message }), 'error', 5000);
+		return;
+	}
+	if (seq !== searchSeq) return; // a newer search runs
+	el.suggBox.innerHTML = results.length ? results.join('') : `<li class="sresult-info">${esc(t('noResults'))}</li>`;
+}
+
+/*********************************************************************************/
+/* Player list                                                                   */
+/*********************************************************************************/
+
+export function renderPlayerList() {
+	const rows = playerList().map(player => {
+		const id = esc(player.membershipId);
+		const active = player.membershipId === state.currentId ? ' active' : '';
+		const busy = state.loading.has(player.membershipId) ? ' refreshing' : '';
+		return `<li class="player-item${active}${busy}" id="acc-${id}" data-action="show-player" data-pid="${id}" role="button" tabindex="0">` +
+			`<div class="player-info"><span class="player-name" title="${esc(player.bungieName || player.displayName)}">${esc(player.bungieName || player.displayName)}</span></div>` +
+			'<div class="player-actions">' +
+			`<i class="bx bx-refresh" data-action="refresh-player" data-pid="${id}" title="${esc(t('refresh'))}" role="button" tabindex="0"></i>` +
+			`<i class="bx bx-trash" data-action="remove-player" data-pid="${id}" title="${esc(t('remove'))}" role="button" tabindex="0"></i>` +
+			'</div></li>';
+	});
+	// Keep rows of players that load now.
+	const pending = [...el.playerBucket.querySelectorAll('.loading-player')];
+	el.playerBucket.innerHTML = rows.join('');
+	pending.forEach(row => el.playerBucket.appendChild(row));
+}
+
+function addLoadingRow(id) {
+	const row = document.createElement('li');
+	row.className = 'player-item loading-player';
+	row.id = `loading-player-${id}`;
+	row.innerHTML = '<div class="player-info"><span class="player-name"></span></div><div class="button-progress-bar"></div>';
+	row.querySelector('.button-progress-bar').style.background = C.THEMES[state.settings.theme]?.inverse || '#ff0000';
+	el.playerBucket.appendChild(row);
+	updateLoadingRow(row, 0, 6);
+	return row;
+}
+
+function updateLoadingRow(row, step, total) {
+	row.querySelector('.player-name').textContent = `${t('loadingPlayer')} (${step}/${total})`;
+	row.querySelector('.button-progress-bar').style.width = `${(step / total) * 100}%`;
+}
+
+function sortedInsert(player) {
+	// Keep the original order (addedAt) when a player is loaded again.
+	const old = state.players.get(player.membershipId);
+	player.addedAt = old?.addedAt || player.addedAt || Date.now();
+	state.players.set(player.membershipId, player);
+	const sorted = [...state.players.values()].sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+	state.players = new Map(sorted.map(p => [p.membershipId, p]));
+}
+
+export async function addPlayer(membershipId, membershipType) {
+	if (!membershipId) return;
+	if (state.players.has(membershipId)) {
+		showPlayer(membershipId);
+		return;
+	}
+	if (state.loading.has(membershipId)) return;
+	state.loading.add(membershipId);
+	const row = addLoadingRow(membershipId);
+	try {
+		const defs = await whenDefs(); // first start: wait for the background manifest download
+		const player = await loadPlayer(membershipId, membershipType, defs, {
+			onStep: (step, total) => updateLoadingRow(row, step, total)
+		});
+		// The requested id can be an old (cross-save) id. Use the id of the loaded profile.
+		if (state.players.has(player.membershipId)) {
+			row.remove();
+			showPlayer(player.membershipId);
+			notify(t('playerAlreadyAdded', { name: player.bungieName || player.displayName }), 'info', 3000);
+			return;
+		}
+		sortedInsert(player);
+		await db.savePlayer(player);
+		row.remove();
+		renderPlayerList();
+		showPlayer(player.membershipId);
+		notify(t('playerAdded', { name: player.bungieName || player.displayName }), 'success', 2500);
+	} catch (error) {
+		console.error('Error adding player:', error);
+		row.remove();
+		notify(t('playerLoadFailed', { msg: error.message }), 'error', 6000);
+	} finally {
+		state.loading.delete(membershipId);
+	}
+}
+
+export async function refreshPlayer(membershipId, { silent = false } = {}) {
+	const old = state.players.get(membershipId);
+	if (!old || state.loading.has(membershipId)) return;
+	state.loading.add(membershipId);
+	renderPlayerList();
+	try {
+		const defs = await whenDefs();
+		const player = await loadPlayer(old.membershipId, old.membershipType, defs);
+		if (!state.players.has(membershipId)) return; // removed while it loaded: do not add it again
+		player.membershipId = old.membershipId; // keep the key stable
+		sortedInsert(player);
+		await db.savePlayer(player);
+		if (state.currentId === membershipId && !fireteam.isOpen()) renderCurrent(true);
+		if (!silent) notify(t('playerUpdated', { name: player.bungieName || player.displayName }), 'success', 2000);
+	} catch (error) {
+		console.error('Error refreshing player:', error);
+		if (!silent) notify(t('playerLoadFailed', { msg: error.message }), 'error', 6000);
+	} finally {
+		state.loading.delete(membershipId);
+		renderPlayerList();
+	}
+}
+
+async function removePlayer(membershipId) {
+	const player = state.players.get(membershipId);
+	if (!player) return;
+	state.players.delete(membershipId);
+	await db.deletePlayer(membershipId);
+	if (state.currentId === membershipId) {
+		const first = state.players.keys().next().value || null;
+		if (first) showPlayer(first);
+		else { state.currentId = null; renderCurrent(); db.setSetting('currentPlayer', null); }
+	}
+	renderPlayerList();
+	notify(t('playerRemoved', { name: player.bungieName || player.displayName }), 'info', 2500);
+}
+
+export function showPlayer(membershipId) {
+	const player = state.players.get(membershipId);
+	if (!player) return;
+	const changed = state.currentId !== membershipId;
+	state.currentId = membershipId;
+	state.settings.currentPlayer = membershipId;
+	db.setSetting('currentPlayer', membershipId);
+	renderCurrent(!changed);
+	renderPlayerList();
+	if (changed) window.scrollTo({ top: 0 });
+	const builtWithOldManifest = state.defs && player.dv !== state.defs.version;
+	if (Date.now() - (player.updatedAt || 0) > C.PLAYER_STALE_MS || player.v !== C.PLAYER_MODEL_VERSION || builtWithOldManifest) {
+		refreshPlayer(membershipId, { silent: true });
+	}
+}
+
+// Render the current player in the main view.
+export function renderCurrent(keepScroll = false) {
+	const scroll = window.scrollY;
+	const player = state.currentId ? state.players.get(state.currentId) : null;
+	if (!state.defs) {
+		// First start: the manifest downloads in the background (bar at the top)
+		el.viewMain.innerHTML = `<div class="no-players"><div class="loader-inline"></div><p>${esc(t('loadingGameData'))}</p></div>`;
+		return;
+	}
+	if (!player) {
+		el.viewMain.innerHTML = renderEmpty();
+		return;
+	}
+	if (player.v !== C.PLAYER_MODEL_VERSION) {
+		// Old model from version 1 of the app: wait for the reload.
+		el.viewMain.innerHTML = `<div class="no-players"><div class="loader-inline"></div><p>${esc(t('loadingPlayer'))}</p></div>`;
+		return;
+	}
+	el.viewMain.innerHTML = renderPlayer(player, state.defs);
+	if (keepScroll) window.scrollTo({ top: scroll });
+	onScroll();
+}
+
+/*********************************************************************************/
+/* Item popup                                                                    */
+/*********************************************************************************/
+
+function findItem(player, instanceId) {
+	if (!instanceId) return null;
+	for (const character of player.characters) {
+		const found = character.equipped.find(i => i.id === instanceId) || character.inventory.find(i => i.id === instanceId);
+		if (found) return found;
+	}
+	return player.vault.find(i => i.id === instanceId) || null;
+}
+
+function findOwnedCopy(player, group) {
+	const sameItem = (item) => item.h === group.h || state.defs.items[item.h]?.n === group.n && state.defs.items[item.h]?.b === group.b;
+	const all = [
+		...player.characters.flatMap(c => c.equipped),
+		...player.characters.flatMap(c => c.inventory),
+		...player.vault
+	];
+	return all.find(sameItem) || null;
+}
+
+function showPopup(tile) {
+	const player = state.players.get(tile.dataset.pid) || fireteam.getPlayer(tile.dataset.pid);
+	const hash = Number(tile.dataset.h);
+	if (!player || !state.defs) return;
+	let info;
+	if (tile.dataset.kind === 'exotic') {
+		const group = state.defs.exoticWeapons.find(w => w.h === hash) || state.defs.exoticArmor.find(a => a.h === hash);
+		if (!group) return;
+		// Details of an owned copy (equipped first, then inventory, then vault), if any.
+		const owned = findOwnedCopy(player, group);
+		info = {
+			kind: 'exotic',
+			def: { ...(state.defs.items[owned?.h] || state.defs.items[group.h] || {}), ...group, r: 6 },
+			item: owned,
+			collected: isCollected(player, group),
+			progress: group.cat ? catalystProgress(player, group.cat) : null
+		};
+	} else {
+		const def = state.defs.items[hash];
+		if (!def) return;
+		info = { kind: 'item', def, item: findItem(player, tile.dataset.iid) };
+	}
+	el.popup.innerHTML = renderItemPopup(info, state.defs);
+	el.popup.hidden = false;
+
+	// Position next to the tile, inside the window.
+	const rect = tile.getBoundingClientRect();
+	const popupRect = el.popup.getBoundingClientRect();
+	let left = rect.right + 8;
+	if (left + popupRect.width > window.innerWidth - 8) left = rect.left - popupRect.width - 8;
+	left = Math.max(8, left);
+	let top = Math.min(rect.top, window.innerHeight - popupRect.height - 8);
+	top = Math.max(8, top);
+	el.popup.style.left = left + 'px';
+	el.popup.style.top = top + 'px';
+}
+
+function hidePopup() {
+	if (el.popup && !el.popup.hidden) el.popup.hidden = true;
+}
+
+/*********************************************************************************/
+/* Settings                                                                      */
+/*********************************************************************************/
+
+export function applyLanguageUI(lang) {
+	setLanguage(lang);
+	applyTranslations();
+	el.langBtn.className = `flag-icon flag-icon-${lang} lang-btn`;
+	el.langOpt.querySelectorAll('.lang-opt').forEach(node => node.classList.toggle('act', node.dataset.lang === lang));
+}
+
+async function setLang(lang) {
+	closePanels();
+	if (lang === state.settings.lang) return;
+	cancelUpdate(); // stop a download for the old language at once (nothing is stored)
+	state.settings.lang = lang;
+	await db.setSetting('lang', lang);
+	applyLanguageUI(lang);
+	renderPlayerList();
+	renderCurrent(true); // UI texts change now, item names when the new data is ready
+	fireteam.rerender();
+	try {
+		startDefinitionsUpdate(await checkDefinitions(lang), lang);
+	} catch (error) {
+		console.error('Language change failed:', error);
+		notify(t('manifestFailed', { msg: error.message }), 'error', 6000);
+	}
+}
+
+/*********************************************************************************/
+/* Background manifest update with a 3px progress bar at the top                 */
+/*********************************************************************************/
+
+const ITEM_TABLE_MB = 200; // the item table is about 200 MB (uncompressed)
+let barHideTimer = 0;
+
+function setBar(fraction, title = '') {
+	const bar = $('#manifestBar');
+	if (!bar) return;
+	clearTimeout(barHideTimer);
+	if (fraction === null) {
+		bar.classList.remove('active');
+		barHideTimer = setTimeout(() => { bar.hidden = true; bar.firstElementChild.style.width = '0%'; }, 400);
+		return;
+	}
+	bar.hidden = false;
+	bar.classList.add('active');
+	const percent = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
+	bar.firstElementChild.style.width = percent + '%';
+	bar.setAttribute('aria-valuenow', String(percent));
+	bar.title = title;
+}
+
+function onManifestProgress(msg) {
+	if (msg.type === 'progress') {
+		setBar(0.02 + Math.min(msg.mb / ITEM_TABLE_MB, 1) * 0.83, t('downloadingManifest', { p: msg.mb }));
+	} else if (msg.step === 'processing') {
+		setBar(0.9, t('processingManifest'));
+	}
+}
+
+/**
+ * Use the result of checkDefinitions(): show stored definitions at once and,
+ * if they are old or in another language, build new ones in the background.
+ * The app stays usable; the views render again when the new data is ready.
+ */
+export async function startDefinitionsUpdate(check, lang) {
+	if (check.defs && !state.defs) setDefs(check.defs);
+	if (check.offline) notify(t('usingCachedManifest'), 'warning', 6000);
+	if (check.upToDate) {
+		cancelUpdate(); // for example: back to the stored language during a download
+		setBar(null);
+		const same = state.defs && state.defs.lang === check.defs?.lang && state.defs.version === check.defs?.version;
+		if (check.defs && !same) applyDefs(check.defs, false);
+		return;
+	}
+
+	const firstStart = !state.defs;
+	setBar(0.02, t('downloadingManifest', { p: 0 }));
+	notify(t('gameDataDownloading'), 'info', 3500);
+	try {
+		const defs = await updateDefinitions(check.manifest, lang, onManifestProgress);
+		if (lang !== state.settings.lang) return; // an other language was selected meanwhile
+		setBar(1);
+		setTimeout(() => setBar(null), 300);
+		applyDefs(defs, !firstStart);
+	} catch (error) {
+		if (error.name === 'AbortError') return; // a newer update replaced this one
+		console.error('Manifest update failed:', error);
+		setBar(null);
+		notify(t('manifestFailed', { msg: error.message }), 'error', 8000);
+		if (!state.defs) renderManifestError(() => retryDefinitions());
+	}
+}
+
+function applyDefs(defs, announce) {
+	const newVersion = state.defs && state.defs.version !== defs.version;
+	setDefs(defs);
+	renderPlayerList();
+	renderCurrent(true);
+	fireteam.rerender();
+	if (announce) notify(t('gameDataUpdated'), 'success', 2500);
+	// Player models refer to manifest lists (exotics, catalysts): reload the shown player
+	const current = state.currentId && state.players.get(state.currentId);
+	if (current && (newVersion || current.dv !== defs.version)) refreshPlayer(current.membershipId, { silent: true });
+}
+
+function renderManifestError(retry) {
+	el.viewMain.innerHTML = `<div class="no-players"><i class="bx bx-error"></i><p>${esc(t('manifestFailed', { msg: '' }))}</p>` +
+		`<button type="button" class="manifest-retry"><i class="bx bx-refresh"></i> ${esc(t('retry'))}</button></div>`;
+	el.viewMain.querySelector('.manifest-retry').addEventListener('click', retry);
+}
+
+async function retryDefinitions() {
+	renderCurrent();
+	try {
+		startDefinitionsUpdate(await checkDefinitions(state.settings.lang), state.settings.lang);
+	} catch (error) {
+		notify(t('manifestFailed', { msg: error.message }), 'error', 8000);
+		renderManifestError(() => retryDefinitions());
+	}
+}
+
+export function applyTheme(name) {
+	const theme = C.THEMES[name] ? name : C.DEFAULT_THEME;
+	const rootStyle = getComputedStyle(document.documentElement);
+	const css = C.THEMES[theme].css;
+	document.documentElement.style.setProperty('--grad0', rootStyle.getPropertyValue(`--theme${css}A`).trim());
+	document.documentElement.style.setProperty('--grad1', rootStyle.getPropertyValue(`--theme${css}B`).trim());
+	document.documentElement.style.setProperty('--theme-inverse', C.THEMES[theme].inverse || '#ffb000');
+	el.themes.querySelectorAll('.theme-opt').forEach(node => node.classList.toggle('act', node.dataset.theme === theme));
+	return theme;
+}
+
+async function setTheme(name) {
+	state.settings.theme = applyTheme(name);
+	await db.setSetting('theme', state.settings.theme);
+}
+
+// Snap to 100 % (default size) when the thumb is within 3 px of the notch.
+function snapIconSize() {
+	const slider = el.sizeSlider;
+	const min = Number(slider.min), max = Number(slider.max);
+	const thumb = 16;
+	const px = ((Number(slider.value) - 1) / (max - min)) * (slider.clientWidth - thumb);
+	if (Math.abs(px) <= 3) slider.value = 1;
+	return slider.value;
+}
+
+export function applyIconSize(value, save) {
+	const size = Math.min(2, Math.max(0.5, Number(value) || 1));
+	document.documentElement.style.setProperty('--sizeMultiplier', size);
+	el.sizeSlider.value = size;
+	state.settings.sizeMultiplier = size;
+	if (save) db.setSetting('sizeMultiplier', size);
+}
+
+async function clearCache() {
+	if (!window.confirm(t('confirmClear'))) return;
+	await db.clearAllData();
+	await db.setMeta('cleared', true); // message after the reload
+	window.location.reload();
+}
+
+function updateLoginButtons(loggedIn) {
+	el.loginBtn.classList.toggle('closed', loggedIn);
+	el.logoutBtn.classList.toggle('closed', !loggedIn);
+	if (fireteam.isOpen()) fireteam.refresh(); // show the fireteam at once after login / logout
+}
