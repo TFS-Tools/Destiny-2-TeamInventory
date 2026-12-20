@@ -1,3 +1,17 @@
+/* Destiny symbol font (glyphs in the Unicode Private Use Area), from the Destiny 2
+   game files; used by the Matrix background animation. */
+@font-face {
+	font-family: "Destiny Symbols";
+	src: url("../fonts/destiny_symbols_common.otf") format("opentype");
+	font-display: block;
+}
+/* Hive runes (traced from the community "Hive Language Project"); Matrix easter egg */
+@font-face {
+	font-family: "Hive Runes";
+	src: url("../fonts/hive_runes.ttf") format("truetype");
+	font-display: block;
+}
+
 /*
 Variables and mixins that can be used from any SCSS file
 
@@ -18,29 +32,37 @@ DIM orange and blue, accent colors */
 	--orange2: #00cc68;
 	--blue: #68a0b7;
 	--red: #ff3232; /* For warnings/errors */
-	/* Current theme: app.js / ui.js set grad0 (light), gradM (middle) and grad1 (dark) */
-	--grad0:#4b3f7a;
-	--gradM:#221c3d;
-	--grad1:#0b0914;
-	/* Side panels: a soft tint of the theme colour (before: a fixed red tint for all themes) */
-	--grad2:linear-gradient(90deg, color-mix(in srgb, var(--grad0) 28%, transparent) 0%, transparent 90%);
-	--gradient: radial-gradient(
-	  circle at 50% 70px,
-	  var(--grad0) 0%,
-	  var(--gradM) 45%,
-	  var(--grad1) 100%
-	);
+	/* Current theme (set by html[data-theme], see below):
+	   grad0 = accent (borders, lines), gradM = second hue, gradB = theme dark colour */
+	--grad0:#7a5cc8;
+	--gradM:#4a5cb8;
+	--gradB:#140e24;
+	/* Neutral dark of the page (the same in all themes) */
+	--pageDark: #09090b;
+	/* Panels (player list items, menus, popups): nearly neutral dark, only a trace of the theme */
+	--grad1: color-mix(in srgb, var(--gradB) 45%, #0f0f12);
+	/* Side menu: a very dim tint of the accent over the dark page */
+	--sideTint: linear-gradient(180deg, color-mix(in srgb, var(--grad0) 4%, rgba(9, 9, 11, 0.55)) 0%, color-mix(in srgb, var(--grad0) 2.5%, rgba(9, 9, 11, 0.55)) 100%);
+	/* Hover on side menu items: a light tint of the accent */
+	--grad2:linear-gradient(90deg, color-mix(in srgb, var(--grad0) 7.5%, transparent) 0%, transparent 85%);
+	/* Page background: dark everywhere. The theme colour is a highlight that grows
+	   from the bottom right corner of the window, plus a small, weak glow at the
+	   middle of the top edge; the rest is a dark gradient
+	   (nearly black at the top left, a little lighter towards the bottom right). */
+	--gradient:
+	  radial-gradient(ellipse 30% 20% at 50% 0%, color-mix(in srgb, var(--grad0) 24%, transparent) 0%, color-mix(in srgb, var(--gradM) 9%, transparent) 45%, transparent 100%),
+	  radial-gradient(ellipse 65% 60% at 100% 100%, color-mix(in srgb, var(--grad0) 32%, transparent) 0%, color-mix(in srgb, var(--gradM) 13%, transparent) 38%, transparent 72%),
+	  linear-gradient(135deg, #060607 0%, var(--pageDark) 50%, color-mix(in srgb, var(--gradB) 70%, var(--pageDark)) 100%);
 
-	/* Themes: one colour family each, light (A) - middle (M) - dark (B).
-	   All dark enough for white text. */
-	--themeRedA: #8c2a2a;     --themeRedM: #3d1214;     --themeRedB: #0e0506;
-	--themeBlueA: #2a5f9e;    --themeBlueM: #142a4a;    --themeBlueB: #060b16;
-	--themeGreenA: #4d7a2c;   --themeGreenM: #1f3512;   --themeGreenB: #070d04;
-	--themeYellowA: #b39236;  --themeYellowM: #4a3c14;  --themeYellowB: #121005;
-	--themeOrangeA: #b2652a;  --themeOrangeM: #4a2812;  --themeOrangeB: #120a05;
-	--themePurpleA: #4b3f7a;  --themePurpleM: #221c3d;  --themePurpleB: #0b0914;
-	--themeBlackA: #4a4a50;   --themeBlackM: #1c1c20;   --themeBlackB: #040405;
-	--themeWhiteA: #c9ccd2;   --themeWhiteM: #8a8e96;   --themeWhiteB: #4a4d54;
+	/* Themes: accent hue (A), second hue (M), dark panel colour (B) */
+	--themeRedA: #b8434a;     --themeRedM: #8e3a7a;     --themeRedB: #1c0c10;     /* red + plum */
+	--themeBlueA: #3f7fc4;    --themeBlueM: #5a4cc0;    --themeBlueB: #0a1222;    /* blue + indigo */
+	--themeGreenA: #4f9a4a;   --themeGreenM: #2f8f8a;   --themeGreenB: #0b1810;   /* green + petrol */
+	--themeYellowA: #c9a443;  --themeYellowM: #8f9a3a;  --themeYellowB: #191609;  /* gold + olive */
+	--themeOrangeA: #d0752f;  --themeOrangeM: #b04a5a;  --themeOrangeB: #1c1009;  /* orange + rose */
+	--themePurpleA: #7a5cc8;  --themePurpleM: #4a5cb8;  --themePurpleB: #140e24;  /* violet + navy */
+	--themeBlackA: #6a6a74;   --themeBlackM: #4a505c;   --themeBlackB: #0b0b0d;   /* graphite + slate */
+	--themeWhiteA: #c8ccd4;   --themeWhiteM: #9aa2ae;   --themeWhiteB: #1b1d21;   /* silver + steel */
 
 	/* Elemental damage types */
 	--arc: #85c5ec;
@@ -140,3 +162,13 @@ DIM orange and blue, accent colors */
 	  }
 	}
 */
+
+/* Active theme: <html data-theme="..."> (set early by js/early.js, then by ui.js) */
+html[data-theme="red"]    { --grad0: var(--themeRedA);    --gradM: var(--themeRedM);    --gradB: var(--themeRedB); }
+html[data-theme="blue"]   { --grad0: var(--themeBlueA);   --gradM: var(--themeBlueM);   --gradB: var(--themeBlueB); }
+html[data-theme="green"]  { --grad0: var(--themeGreenA);  --gradM: var(--themeGreenM);  --gradB: var(--themeGreenB); }
+html[data-theme="yellow"] { --grad0: var(--themeYellowA); --gradM: var(--themeYellowM); --gradB: var(--themeYellowB); }
+html[data-theme="orange"] { --grad0: var(--themeOrangeA); --gradM: var(--themeOrangeM); --gradB: var(--themeOrangeB); }
+html[data-theme="purple"] { --grad0: var(--themePurpleA); --gradM: var(--themePurpleM); --gradB: var(--themePurpleB); }
+html[data-theme="black"]  { --grad0: var(--themeBlackA);  --gradM: var(--themeBlackM);  --gradB: var(--themeBlackB); }
+html[data-theme="white"]  { --grad0: var(--themeWhiteA);  --gradM: var(--themeWhiteM);  --gradB: var(--themeWhiteB); }

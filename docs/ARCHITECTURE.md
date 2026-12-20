@@ -8,7 +8,7 @@ build step, no framework and no npm package.
 ```
 index.html
  ├─ js/early.js      (classic script in <head>) reads "noAnimations" from IndexedDB
- ├─ api.js           (classic script) sets the global API key "akey"
+ ├─ api.js           (classic script, not in git; copy of api.example.js) sets the global API key "akey"
  └─ js/app.js        (module) start():
       1. db.openDatabase()
       2. loadSettings()            language, theme, icon size, animations
@@ -40,8 +40,18 @@ Only step 4 waits for the network. A first start shows the page at once with
 | `player.js` | Loads a profile, builds the slim player model, collection and catalyst logic |
 | `render.js` | HTML for the player view, item tiles and the item popup |
 | `ui.js` | Events, sidebar, search, player list, settings, popups, manifest bar |
-| `fireteam.js` | Fireteam view, refresh timer, scroll / touch / key gestures |
-| `effects.js` | Canvas particle engine for the background effects and previews |
+| `fireteam.js` | Party of the logged-in user, 60 s refresh while a fireteam screen shows (`activate` / `deactivate`), `getMembers()`, `onUpdate()`, `loadOnce()` for the export popup |
+| `nav.js` | Screen grid (`GRID`), `go` / `move`, edge arrows, arrow keys, scroll / touch gestures |
+| `screens.js` | Exotic matrix, item filter matrix and activity cards; player rows per screen |
+| `people.js` | Logged-in player ("self", IndexedDB meta `self`), rows with self first, `findPlayer()` |
+| `share.js` | Player code `d2ti1.` + base-36 entries (pure, tested) |
+| `sharepopup.js` | Import / export popup |
+| `godroll.js` | God roll of a weapon and god-roll level 100 / 90 / 80 (pure, tested) |
+| `activities.js` | Raid / dungeon grouping, PvP rows (pure, tested) |
+| `activitystats.js` | Loads activity stats (2 players at a time, cache 1 hour in IndexedDB meta `act-<id>`) |
+| `filterlist.js` | Copies of an item name in a player model (pure, tested) |
+| `itemsearch.js` | Magnifier search, suggestions, dimming |
+| `effects.js` | Canvas particle engine for the background effects and previews (Matrix and Hive share `glyphRain()`: glyphs are drawn once into small canvases. Matrix: characters, easter egg Destiny symbols of `fonts/destiny_symbols_common.otf`; Hive: runes of `fonts/hive_runes.ttf`, easter egg green. Fonts declared in `conf.css`; `setEffectAlt()` switches the easter eggs, settings `matrixD2` and `hiveGreen`) |
 | `loading.js` | Loading screen |
 | `notify.js` | Message balloons |
 | `i18n.js` | Interface texts in 12 languages, `t(key, values)` |
@@ -67,8 +77,10 @@ The worker reads `DestinyInventoryItemDefinition` and other tables (about 200 MB
 and keeps only what the views need: names, icons, buckets, tier, flavor text,
 stat groups (order and maximum of each stat), socket categories, plugs (perks,
 mods, cosmetics with type, perk effect and stat bonuses; empty, default and
-upgrade plugs get the flag `e`), collectible and
-catalyst record hashes. The result is a few MB and loads fast
+upgrade plugs get the flag `e`; weapon masterworks get the kind `w`), collectible and
+catalyst record hashes, raid and dungeon names (`activities`: hash → name without
+version, kind `r` / `d`; the Pantheon destination is left out) and activity mode
+names (`modes`). The result is a few MB and loads fast
 from IndexedDB. `DEFS_MODEL_VERSION` in `config.js` forces a rebuild when the
 worker changes.
 
@@ -100,6 +112,8 @@ checks 2 and 3 cover them.
 | `GET /Destiny2/{type}/Profile/{id}/LinkedProfiles/` | Find the Destiny profile of an account |
 | `GET /Destiny2/{type}/Profile/{id}/?components=…` | Profile: 100, 102, 200, 201, 205, 300, 304 (item stats), 305, 800, 900 |
 | `GET …/Profile/{id}/?components=1000` | Fireteam (transitory data, login needed) |
+| `GET /Destiny2/{type}/Account/{id}/Character/{char}/Stats/AggregateActivityStats/` | Raid / dungeon clears per character (activity cards) |
+| `GET /Destiny2/{type}/Account/{id}/Character/0/Stats/?modes=…&groups=1` | PvP, Gambit, Trials wins (activity cards) |
 | `POST /App/OAuth/Token/` | OAuth code → token (public client) |
 | `raw.githubusercontent.com/48klocs/dim-wish-list-sources/…/voltron.txt` | God-roll wishlist (not Bungie) |
 
@@ -120,5 +134,22 @@ CORS-safe; Bungie reads it as JSON.
 - `css/style.css` imports the base files (`conf.css` has the colours and themes;
   each theme has the colours A (light), M (middle) and B (dark)).
 - `css/app.css` has the styles of the 3.0 rebuild; later rules there win.
+- Inventory layout: `slotGrid()` in `render.js` builds a grid (rows = slots,
+  columns = classes or characters). A container query on `.playerMain` (below
+  700 px) changes it to one block per column; the CSS `order` keeps each block
+  together.
 - `html.no-anim` (Disable Animations) stops all animations and transitions and
   makes all backgrounds solid.
+
+## 7. Tests
+
+`npm test` runs `node --test` on `tests/*.test.mjs` (Node 24, no dependencies):
+
+| File | Covers |
+|---|---|
+| `share.test.mjs` | Player code: round trip, spaces, wrong codes, duplicates |
+| `godroll.test.mjs` | God-roll level 100 / 90 / 80 / 0 (perks and masterwork) |
+| `activities.test.mjs` | Raid / dungeon grouping, PvP rows |
+| `filterlist.test.mjs` | Copies of an item name |
+| `defs.test.mjs` | `buildDefinitions` of the manifest worker (run in a `vm` sandbox) with saved tables in `tests/fixtures/` |
+| `player.test.mjs` | `buildPlayer` with a saved profile answer |

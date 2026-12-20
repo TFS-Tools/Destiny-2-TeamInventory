@@ -8,12 +8,12 @@ export const CLIENT_ID = '38180';
 export const OAUTH_AUTHORIZE_URL = BNET + '/en/OAuth/Authorize';
 
 // App version (see CHANGELOG.md). Shown in the about section.
-export const APP_VERSION = '3.0.0';
+export const APP_VERSION = '3.5.0';
 
 // Model version of a stored player. Change it when the player model changes.
 export const PLAYER_MODEL_VERSION = 3; // 3: item stats and all socket plugs
 // Model version of the slim definitions. Change it when manifest-worker.js changes.
-export const DEFS_MODEL_VERSION = 7; // 6: + plug types, perk effects, stat bonuses
+export const DEFS_MODEL_VERSION = 9; // 6: + plug types, perk effects, stat bonuses; 9: + activities, modes, masterwork kind
 
 // Inventory buckets in display order: weapons, then armor.
 export const BUCKETS = [
@@ -61,7 +61,7 @@ export const RECORD_OBSCURED = 8;
 export const RECORD_INVISIBLE = 16;
 
 // Data of a stored player is old after this time. The app then loads it again.
-export const PLAYER_STALE_MS = 15 * 60 * 1000;
+export const PLAYER_STALE_MS = 5 * 60 * 1000; // older data loads again (shown player, self)
 
 // Fireteam view refresh interval (seconds).
 export const FIRETEAM_REFRESH_S = 60;
@@ -108,6 +108,10 @@ export const DEFAULT_SETTINGS = {
 	sizeMultiplier: 1,
 	animation: 'none',
 	noAnimations: false,
+	compact: false,     // compact mode: less space between the items
 	showGodRoll: true,  // blue god-roll stats in the item popup
-	currentPlayer: null
+	matrixD2: false,    // easter egg: Destiny symbols in the Matrix animation
+	hiveGreen: false,   // easter egg: green runes in the Hive animation
+	currentPlayer: null,
+	filterItems: []     // item names for the filter matrix (funnel icon in the item popup)
 };

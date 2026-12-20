@@ -208,3 +208,10 @@ vendor/
 *.dmp
 *.dump
 *.stackdump
+
+# Unit tests of the app (keep them, even though test folders are ignored above)
+!tests/
+!tests/**
+
+# Bungie API key: local copy of Dev/api.example.js (Cloudflare Pages writes it at build time)
+Dev/api.js

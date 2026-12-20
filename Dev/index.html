@@ -63,7 +63,7 @@
 			</div>
 			<div class="aboutText">
 				<p>Thanks to DIM, D2Checklist and DestinyTracker for inspiration (not affiliated).</p>
-				<p>Including resources from Bungie.net, flagicons.lipis.dev and boxicons.com. God rolls: <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">DIM wishlist "voltron"</a> (MIT).</p>
+				<p>Including resources from Bungie.net, flagicons.lipis.dev and boxicons.com. God rolls: <a href="https://github.com/48klocs/dim-wish-list-sources" target="_blank" rel="noopener">DIM wishlist "voltron"</a> (MIT). Destiny symbol font from the Destiny 2 game files (via <a href="https://d2.nathanrsxtn.dev/" target="_blank" rel="noopener">d2.nathanrsxtn.dev</a>), © Bungie. Hive runes: traced from the <a href="https://www.slideshare.net/slideshow/hive-language-project-101722340/101722340" target="_blank" rel="noopener">Hive Language Project</a> by Certainpersonio.</p>
 				<p>Please report bugs here: <a href="https://github.com/TFS-Tools/Destiny-2-TeamInventory/issues" target="_blank" rel="noopener">GitHub Issues</a></p>
 				<p>Not affiliated with Bungie. Destiny is a registered trademark of Bungie, Inc.</p>
 				<p class="aboutVersion">Version <span id="appVersion"></span> · <a href="https://github.com/TFS-Tools/Destiny-2-TeamInventory/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a></p>
@@ -124,7 +124,7 @@
 				</svg>
 			</a>
 			</ul>
-			<h3><i class="bx bx-bookmarks"></i></h3>
+			<h3><i class="bx bx-bookmarks share-trigger" data-action="open-share" data-i18n-title="shareTitle" role="button" tabindex="0"></i></h3>
 			<div class="nav-list">
 				<ul class="playerBucket" id="playerBucket"></ul>
 			</div>
@@ -135,16 +135,21 @@
 						<a>&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;</a>
 						<i id="settingsAbout" class="bx bxs-info-circle" data-action="toggle-about" role="button" tabindex="0"></i>
 					</div>
-					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsNoAnim"><span data-i18n="disableAnimations">Disable Animations</span></label>
+					<div class="settingsSubMenuBtns" data-action="toggle-general" role="button" tabindex="0"><i class="bx bx-slider-alt"></i><span data-i18n="settings">Settings</span></div>
 					<div class="settingsSubMenuBtns" data-action="toggle-anims" role="button" tabindex="0"><i id="settingsAnimsBtn" class="bx bx-atom"></i><span data-i18n="animations">Animations</span></div>
 					<div class="settingsSubMenuBtns" data-action="toggle-themes" role="button" tabindex="0"><i id="settingsThemesBtn" class="bx bxs-palette"></i><span data-i18n="themes">Themes</span></div>
 					<div class="settingsSubMenuBtns slider" data-i18n-title="iconSize">
 						<i id="settingsIconsize" class="bx bx-zoom-in"></i>
 						<span class="size-slider-wrap"><input id="settingsIconsizeSlider" type="range" min="0.5" max="2" step="0.01" value="1.0" aria-label="Icon size"></span>
 					</div>
-					<div class="settingsSubMenuBtns" data-action="clear-cache" role="button" tabindex="0"><i id="settingsClearData" class="bx bxs-trash"></i><span data-i18n="clearCachedData">Clear cache</span></div>
 				</div>
 				<div class="language-options"></div>
+				<!-- Settings > Settings -->
+				<div class="settingsGeneral">
+					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsCompact"><span data-i18n="compactMode">Compact Mode</span></label>
+					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsNoAnim"><span data-i18n="disableAnimations">Disable Animations</span></label>
+					<div class="settingsSubMenuBtns" data-action="clear-cache" role="button" tabindex="0"><i id="settingsClearData" class="bx bxs-trash"></i><span data-i18n="clearCachedData">Clear Cache</span></div>
+				</div>
 				<div class="settingsThemes">
 					<div class="theme-opt" id="red" data-action="set-theme" data-theme="red" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
 					<div class="theme-opt" id="blue" data-action="set-theme" data-theme="blue" role="button" tabindex="0"><i class="bx bxs-square-rounded"></i></div>
@@ -164,8 +169,10 @@
 					<div class="anim-opt" data-action="set-anim" data-anim="fire" role="button" tabindex="0"><canvas class="anim-preview" data-anim="fire"></canvas><span data-i18n="anim_fire">fire</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="cyber" role="button" tabindex="0"><canvas class="anim-preview" data-anim="cyber"></canvas><span data-i18n="anim_cyber">cyber</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="matrix" role="button" tabindex="0"><canvas class="anim-preview" data-anim="matrix"></canvas><span data-i18n="anim_matrix">matrix</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="hive" role="button" tabindex="0"><canvas class="anim-preview" data-anim="hive"></canvas><span data-i18n="anim_hive">hive</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="fireflies" role="button" tabindex="0"><canvas class="anim-preview" data-anim="fireflies"></canvas><span data-i18n="anim_fireflies">fireflies</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="void" role="button" tabindex="0"><canvas class="anim-preview" data-anim="void"></canvas><span data-i18n="anim_void">void</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="siva" role="button" tabindex="0"><canvas class="anim-preview" data-anim="siva"></canvas><span data-i18n="anim_siva">SIVA</span></div>
 				</div>
 				<div class="settingsBtns">
 					<div id="settingsBtnCog" data-action="toggle-settings" role="button" tabindex="0">
@@ -173,6 +180,9 @@
 					</div>
 					<div id="settingsBtnFireteam" data-action="open-fireteam" data-i18n-title="openFireteam" role="button" tabindex="0">
 						<i class="bx bx-group"></i>
+					</div>
+					<div id="settingsBtnBookmarks" data-action="open-bookmarks" data-i18n-title="openBookmarks" role="button" tabindex="0">
+						<i class="bx bx-bookmarks"></i>
 					</div>
 					<div class="settingsLogBtns">
 						<i id="settingsLogin" data-action="show-login" data-i18n-title="login" class="bx bx-log-in" role="button" tabindex="0"></i>
@@ -191,20 +201,92 @@
 			<div class="timerBar"></div>
 			<div id="contentFireteam"></div>
 		</div>
+		<!-- Further screens (see js/nav.js): fireteam row = ft*, bookmark row = bm* -->
+		<div id="screen-ftMatrix" class="screen" data-screen="ftMatrix">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenFtMatrix"></span><div class="timerBar"></div></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-ftFilter" class="screen" data-screen="ftFilter">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenFtFilter"></span><div class="timerBar"></div></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-ftActivities" class="screen" data-screen="ftActivities">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenFtActivities"></span><div class="timerBar"></div></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-bmPlayers" class="screen" data-screen="bmPlayers">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenBmPlayers"></span></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-bmMatrix" class="screen" data-screen="bmMatrix">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenBmMatrix"></span></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-bmFilter" class="screen" data-screen="bmFilter">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenBmFilter"></span></div>
+			<div class="screen-content"></div>
+		</div>
+		<div id="screen-bmActivities" class="screen" data-screen="bmActivities">
+			<div class="screen-header"><span class="screen-title" data-i18n="screenBmActivities"></span></div>
+			<div class="screen-content"></div>
+		</div>
 	</div>
 
 	<!-- Item details -->
 	<!-- Background manifest download: 3px bar over the full width, only while active -->
 	<div id="manifestBar" class="manifest-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" hidden><div></div></div>
 
-	<!-- Top zone: hover shows an up arrow, click (or scroll up at the top) opens the fireteam view -->
-	<div id="fireteamTopZone" class="fireteam-top-zone" data-action="open-fireteam" role="button" tabindex="-1" data-i18n-title="fireteamView">
+	<!-- Edge arrows (js/nav.js): shown only where a neighbour screen exists; hover shows the
+	     triple arrow, click moves to that screen -->
+	<div id="edge-up" class="edge-zone up" data-action="nav" data-dir="up" role="button" tabindex="-1">
 		<div class="tri-arrow up"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg></div>
 	</div>
-
-	<!-- Bottom zone (fireteam view only): hover shows down arrows, click returns to the main view -->
-	<div id="fireteamBottomZone" class="fireteam-bottom-zone" data-action="close-fireteam" role="button" tabindex="-1" data-i18n-title="exitFireteam">
+	<div id="edge-down" class="edge-zone down" data-action="nav" data-dir="down" role="button" tabindex="-1">
 		<div class="tri-arrow down"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,3 24,12 43,3"/></svg></div>
+	</div>
+	<div id="edge-left" class="edge-zone left" data-action="nav" data-dir="left" role="button" tabindex="-1">
+		<div class="tri-arrow left"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg></div>
+	</div>
+	<div id="edge-right" class="edge-zone right" data-action="nav" data-dir="right" role="button" tabindex="-1">
+		<div class="tri-arrow right"><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg><svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="5,13 24,4 43,13"/></svg></div>
+	</div>
+
+	<!-- Item search (js/itemsearch.js): magnifier in the upper right corner -->
+	<div id="itemSearch" class="item-search">
+		<div class="item-search-bar">
+			<input class="item-search-input" type="text" autocomplete="off" spellcheck="false" data-i18n-placeholder="itemSearch">
+			<i class="bx bx-x item-search-clear" role="button" tabindex="0" data-i18n-title="itemSearchClear"></i>
+			<i class="bx bx-search item-search-toggle" role="button" tabindex="0" data-i18n-title="itemSearch"></i>
+		</div>
+		<div class="item-search-sugg" role="listbox"></div>
+	</div>
+
+	<!-- Share popup (bookmark icon): import / export of player codes (js/sharepopup.js) -->
+	<div id="sharePopup" class="share-popup" role="dialog" hidden>
+		<div class="share-head">
+			<button type="button" class="share-tab" data-share="tab" data-tab="import" data-i18n="shareImport">Import</button>
+			<button type="button" class="share-tab" data-share="tab" data-tab="export" data-i18n="shareExport">Export</button>
+			<i class="bx bx-x share-close" data-share="close" role="button" tabindex="0"></i>
+		</div>
+		<div class="share-pane" data-tab="import">
+			<p class="share-hint" data-i18n="shareImportHint">Paste a player code here.</p>
+			<textarea class="share-input" rows="3" spellcheck="false" data-i18n-placeholder="shareImportPlaceholder"></textarea>
+			<button type="button" class="share-btn" data-share="import"><i class="bx bx-import"></i> <span data-i18n="shareImport">Import</span></button>
+		</div>
+		<div class="share-pane share-export" data-tab="export" hidden>
+			<div class="share-left">
+				<div class="share-select">
+					<button type="button" class="share-btn small" data-share="all" data-i18n="all">All</button>
+					<button type="button" class="share-btn small" data-share="none" data-i18n="none">None</button>
+					<span class="share-count"></span>
+				</div>
+				<div class="share-list"></div>
+			</div>
+			<div class="share-right">
+				<textarea class="share-code" readonly spellcheck="false" data-share="copy" data-i18n-title="shareClickCopy"></textarea>
+				<button type="button" class="share-btn" data-share="copy"><i class="bx bx-copy"></i> <span data-i18n="shareCopy">Copy</span></button>
+			</div>
+		</div>
 	</div>
 
 	<div id="itemPopup" class="item-popup" role="dialog" hidden></div>

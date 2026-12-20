@@ -1,13 +1,14 @@
 # Destiny 2 Team Inventory
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-3.0.0-blue.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-3.5.0-blue.svg)](CHANGELOG.md)
 [![Bungie API](https://img.shields.io/badge/Bungie%20API-Destiny%202-orange.svg)](https://bungie-net.github.io/multi/index.html)
 
 A web app that shows the Destiny 2 inventories of you and your team on one page:
 exotic collection with catalyst progress, equipment and inventory of each character,
-and the vault. The fireteam view shows the inventories of all members of your
-current in-game fireteam.
+and the vault. More screens around the main view compare your bookmarked players and
+the members of your current in-game fireteam: player cards, exotic matrix, item
+filter and raid / dungeon / PvP activity cards.
 
 **Live app:** <https://d2-teamventory.de-maal-dev.workers.dev/>
 
@@ -19,8 +20,7 @@ server code. All data stays in your browser.
 ## Features
 
 - **Player search**: search by Bungie name (`Name#1234`) or by the start of a name.
-- **Player list**: keep many players in the sidebar; switch with a click or with the
-  left / right arrow keys.
+- **Player list**: keep many players in the sidebar; switch with a click.
 - **Exotic collection**: all exotic weapons and armor; items you do not have are grey.
   A ring around a weapon shows the catalyst progress (gold ring = complete).
 - **Characters**: power level, the six character stats, equipment and inventory with
@@ -32,11 +32,37 @@ server code. All data stays in your browser.
   (DIM wishlist "voltron"); recommended perks have a blue thumb. An eye icon
   turns this on or off.
 - **Fireteam view**: log in with Bungie.net to see the inventories of all members of
-  your current fireteam. It refreshes every 60 seconds.
+  your current fireteam, side by side (6 / 3 / 1 columns). It refreshes every 60
+  seconds. A diskette icon saves a member to your bookmarks.
+- **Screen grid** around the main view: move with the edge arrows, the arrow keys or a
+  scroll at the top / end of the page.
+
+  | | left | middle | right |
+  |---|---|---|---|
+  | 2 up | | Fireteam - Exotics | |
+  | 1 up | Fireteam - Item Filter | Fireteam View | Fireteam - Activities |
+  | | | **Main View** | |
+  | 1 down | Bookmarks - Item Filter | Bookmarks - Players | Bookmarks - Activities |
+  | 2 down | | Bookmarks - Exotics | |
+
+- **Exotic matrix**: one row per player, one column per exotic; the columns break into
+  blocks to fill the window.
+- **Item filter**: the funnel in the item popup adds an item; the filter screens show
+  the copies of each player.
+- **Activity cards**: raid, dungeon, PvP, Gambit and Trials counts as bars (gold from
+  10 runs); a double-click opens raid.report.
+- **Share players**: export / import of player lists as one short code (bookmark icon
+  above the player list).
+- **Item search** with 3 suggestions; items that do not match go dim.
+- **God-roll borders**: blue ring for 100 %, dimmer for 90 % and 80 % god rolls.
+- **Keyboard**: arrow keys change the screen, digits jump to a section or a player,
+  `Esc` goes back to the main view.
 - **13 languages** for game data (all Bungie languages), 12 for the interface.
-- **Themes**: 8 colour themes.
-- **Background animations**: 10 effects, for example snow, fire, Matrix and fireflies.
-- **Disable Animations**: one switch makes the whole app static and solid.
+- **Themes**: 8 colour themes: dark page with a theme-coloured highlight in the bottom
+  right corner.
+- **Background animations**: 12 effects, for example snow, fire, Matrix, Hive, SIVA and fireflies.
+- **Settings panel**: Compact Mode, Disable Animations (the whole app static and
+  solid), Clear Cache.
 - **Icon size**: a slider from 50 % to 200 %, with a snap to 100 %.
 - **Fast start**: game data and players are stored in IndexedDB. A new game data
   version downloads in the background (thin bar at the top).
@@ -53,8 +79,12 @@ Requirements: Python 3 and a modern browser (Chrome, Edge, Firefox or Safari).
 ```bash
 git clone https://github.com/TFS-Tools/Destiny-2-TeamInventory.git
 cd Destiny-2-TeamInventory
+cp Dev/api.example.js Dev/api.js   # then put your Bungie API key in Dev/api.js
 python tools/serve.py 8080
 ```
+
+`Dev/api.js` is not in git (`.gitignore`). Get a key at
+<https://www.bungie.net/en/Application> (see "Login on your own host" below).
 
 Open <http://localhost:8080/>.
 
@@ -79,8 +109,8 @@ on another address, register your own application at
 | Scope | Read your Destiny 2 information |
 | Origin header | `https://<your-host>` (the API key works only from this origin) |
 
-Then put your API key in `Dev/api.js` and your client id in `Dev/js/config.js`
-(`CLIENT_ID`).
+Then put your API key in `Dev/api.js` (copy of `Dev/api.example.js`) and your client
+id in `Dev/js/config.js` (`CLIENT_ID`).
 
 `oauthGetPost.html` must be on the **same origin** as `index.html`: it sends the
 token to the app with `postMessage` to its own origin only.
@@ -98,8 +128,11 @@ token to the app with `postMessage` to its own origin only.
    |---|---|
    | Production branch | `main` |
    | Framework preset | None |
-   | Build command | *(empty)* |
+   | Build command | `printf "const akey = '%s';\n" "$BUNGIE_API_KEY" > Dev/api.js` |
    | Build output directory | `Dev` |
+
+   Under **Settings → Variables and Secrets**, add the secret `BUNGIE_API_KEY` with your
+   Bungie API key. The build writes `Dev/api.js` from it, so the key is not in git.
 
 4. Click **Save and Deploy**. Each push to `main` deploys again; other branches get
    preview URLs.
@@ -119,10 +152,11 @@ the cache rules. Notes:
 ### Release checklist
 
 1. Update `APP_VERSION` in `Dev/js/config.js` and add an entry to `CHANGELOG.md`.
-2. Test locally with `python tools/serve.py 8080`: search, add player, fireteam view,
-   login, language change, Clear cache.
-3. Commit and push to `main`. Cloudflare deploys automatically.
-4. Create a GitHub release with the tag `v<version>` and the changelog text.
+2. Run `npm test` (Node 24).
+3. Test locally with `python tools/serve.py 8080`: search, add player, all screens of
+   the grid, login, import / export, language change, Clear cache.
+4. Commit and push to `main`. Cloudflare deploys automatically.
+5. Create a GitHub release with the tag `v<version>` and the changelog text.
 
 ---
 
@@ -133,17 +167,21 @@ Destiny-2-TeamInventory/
 ├── Dev/                     # The app (deploy this folder)
 │   ├── index.html           # Single page
 │   ├── oauthGetPost.html    # OAuth redirect target
-│   ├── api.js               # Bungie API key (global "akey")
+│   ├── api.example.js       # template for api.js (Bungie API key, global "akey"; api.js is not in git)
 │   ├── _headers             # Security and cache headers (Cloudflare format)
 │   ├── css/                 # Styles, icons, images
+│   ├── fonts/               # Destiny symbol font, Hive runes font
 │   └── js/                  # ES modules (see docs/ARCHITECTURE.md)
 ├── docs/
 │   ├── USER-GUIDE.md        # How to use the app
 │   ├── ARCHITECTURE.md      # How the code works
 │   └── PROJECT-PLAN.md      # Analysis and plan of the 3.0 rebuild
+├── tests/                   # Automatic tests (npm test, Node 24) and saved API answers
 ├── tools/serve.py           # Local server that applies Dev/_headers
+├── tools/hive-font/         # Build scripts and source slides of the Hive runes font
 ├── Release/                 # Old 2.x copy (not used for deploys)
 ├── Archive/                 # Older versions
+├── package.json             # only for npm test (no dependencies)
 ├── CHANGELOG.md
 └── LICENSE
 ```
@@ -182,6 +220,8 @@ Report bugs at <https://github.com/TFS-Tools/Destiny-2-TeamInventory/issues>.
 - Icons: [Boxicons](https://boxicons.com), flags: [flag-icons](https://flagicons.lipis.dev)
 - Game data and images: [Bungie.net API](https://github.com/Bungie-net/api)
 - God rolls: [DIM wishlist "voltron"](https://github.com/48klocs/dim-wish-list-sources) by 48klocs and contributors (MIT)
+- Destiny symbol font (`Dev/fonts/destiny_symbols_common.otf`, Matrix easter egg): from the Destiny 2 game files, found via [Destiny 2 Font Explorer](https://d2.nathanrsxtn.dev/); © Bungie
+- Hive runes font (`Dev/fonts/hive_runes.ttf`, Hive animation): traced from the community [Hive Language Project](https://www.slideshare.net/slideshow/hive-language-project-101722340/101722340) by Certainpersonio; the runes are Destiny art © Bungie. Build scripts and source slides: `tools/hive-font/`
 
 This project is not affiliated with Bungie. Destiny is a registered trademark of
 Bungie, Inc.

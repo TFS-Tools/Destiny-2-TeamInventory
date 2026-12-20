@@ -13,7 +13,12 @@ import { checkDefinitions, updateDefinitions, cancelUpdate } from './manifest.js
 import { notify } from './notify.js';
 import * as auth from './auth.js';
 import * as fireteam from './fireteam.js';
-import { EFFECT_NAMES, ParticleField, setBackgroundEffect, setAnimationsEnabled } from './effects.js';
+import * as nav from './nav.js';
+import * as people from './people.js';
+import * as share from './sharepopup.js';
+import * as itemSearch from './itemsearch.js';
+import { renderScreen, rerenderCurrent, setMatrixGroup } from './screens.js';
+import { EFFECT_NAMES, ParticleField, setBackgroundEffect, setAnimationsEnabled, setEffectAlt } from './effects.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 
@@ -40,7 +45,9 @@ export function initUI() {
 		langBtn: $('#lang-btn'),
 		themes: $('.settingsThemes'),
 		anims: $('.settingsAnimations'),
+		general: $('.settingsGeneral'),
 		noAnim: $('#settingsNoAnim'),
+		compact: $('#settingsCompact'),
 		about: $('.aboutFrameOuter'),
 		loginBtn: $('#settingsLogin'),
 		logoutBtn: $('#settingsLogout'),
@@ -53,8 +60,21 @@ export function initUI() {
 	initTips();
 
 	document.addEventListener('click', onClick);
+	// Easter eggs: double-click the Matrix option (Destiny symbols) or the Hive option (green)
+	el.anims.addEventListener('dblclick', (event) => {
+		const anim = event.target.closest('.anim-opt')?.dataset.anim;
+		if (anim in EASTER_EGGS) toggleEasterEgg(anim);
+	});
 	document.addEventListener('keydown', onKeyDown);
+	// Activity cards: double-click on the head opens raid.report of that player.
+	document.addEventListener('dblclick', (event) => {
+		const head = event.target.closest('.act-head[data-raidreport]');
+		if (head) window.open(head.dataset.raidreport, '_blank', 'noopener');
+	});
 	document.addEventListener('mousedown', onOutsidePointer);
+	window.addEventListener('resize', placeUpdateBanner);
+	// The sidebar opens and closes with a width transition: follow the frame.
+	new ResizeObserver(placeUpdateBanner).observe(el.viewMain);
 	window.addEventListener('scroll', onScroll, { passive: true });
 
 	// Image fallback and fade-in for all images (also images added later).
@@ -84,6 +104,20 @@ export function initUI() {
 	el.sizeSlider.addEventListener('change', () => applyIconSize(snapIconSize(), true));
 
 	el.noAnim.addEventListener('change', () => applyNoAnimations(el.noAnim.checked, true));
+	el.compact.addEventListener('change', () => applyCompact(el.compact.checked, true));
+	share.init({ addPlayer });
+	itemSearch.init();
+	nav.init();
+	nav.onChange(onScreenChange);
+	fireteam.onUpdate(() => { if (nav.isFireteamRow() && nav.current() !== 'fireteam') rerenderCurrent(); });
+	people.onSelfChange(() => { if (nav.isBookmarkRow()) rerenderCurrent(); });
+	// The shown player loads again when its data is older than 5 minutes (main view only,
+	// not in a hidden tab). A manual refresh sets a new time, so the 5 minutes start again.
+	setInterval(() => {
+		const player = state.currentId && state.players.get(state.currentId);
+		if (nav.current() !== 'main' || document.hidden || !player) return;
+		if (Date.now() - (player.updatedAt || 0) > C.PLAYER_STALE_MS) refreshPlayer(player.membershipId, { silent: true });
+	}, 30000);
 	auth.onAuthChange(updateLoginButtons);
 
 	// Keep the "updated ... ago" texts current.
@@ -116,24 +150,33 @@ const actions = {
 	'anchor': (target, event) => anchorClick(target, event),
 	'add-search': (target) => { closeSearch(true); addPlayer(target.dataset.id, Number(target.dataset.type) || -1); },
 	'show-player': (target) => {
+		nav.go('main');
 		showPlayer(target.dataset.pid);
 		if (window.matchMedia('(max-width: 899px)').matches) toggleSidebar(false);
 	},
 	'remove-player': (target, event) => { event.stopPropagation(); removePlayer(target.dataset.pid); },
 	'refresh-player': (target, event) => { event.stopPropagation(); refreshPlayer(target.dataset.pid); },
-	'toggle-settings': () => togglePanel(el.settingsSubMenu),
+	'save-player': (target, event) => { event.stopPropagation(); bookmarkLoaded(fireteam.getPlayer(target.dataset.pid), target); },
+	'toggle-settings': () => { if (el.settingsSubMenu.classList.contains('open')) closePanels(); else togglePanel(el.settingsSubMenu); },
 	'toggle-lang': () => togglePanel(el.langOpt),
 	'set-lang': (target) => setLang(target.dataset.lang),
-	'toggle-themes': () => { closeAnims(); togglePanel(el.themes); },
-	'toggle-anims': () => { el.themes.classList.remove('open'); toggleAnims(); },
+	'toggle-general': () => { closeAnims(); el.themes.classList.remove('open'); togglePanel(el.general); },
+	'toggle-themes': () => { closeAnims(); el.general.classList.remove('open'); togglePanel(el.themes); },
+	'toggle-anims': () => { el.themes.classList.remove('open'); el.general.classList.remove('open'); toggleAnims(); },
 	'set-anim': (target) => setAnimation(target.dataset.anim),
 	'set-theme': (target) => setTheme(target.dataset.theme),
 	'toggle-about': () => el.about.classList.toggle('closed'),
 	'clear-cache': () => clearCache(),
 	'show-login': () => auth.login(), // opens the Bungie login popup at once
 	'logout': () => { closePanels(); auth.logout(); },
-	'open-fireteam': () => { closePanels(); fireteam.open(); },
-	'close-fireteam': () => fireteam.close(),
+	'open-fireteam': () => { closePanels(); nav.go('fireteam'); },
+	'open-bookmarks': () => { closePanels(); window.scrollTo(0, 0); nav.go('bmPlayers'); },
+	'close-fireteam': () => nav.go('main'),
+	'nav': (target) => nav.move(target.dataset.dir),
+	'toggle-filter': (target) => toggleFilter(target),
+	'remove-filter': (target, event) => { event.stopPropagation(); removeFilter(target.dataset.name); },
+	'open-share': () => { closePanels(); share.toggle(); },
+	'matrix-group': (target) => setMatrixGroup(target.dataset.screen, target.dataset.group),
 	'refresh-fireteam': () => fireteam.refresh(),
 	'close-popup': () => hidePopup(),
 	'toggle-godroll': () => toggleGodRoll()
@@ -154,11 +197,13 @@ function onClick(event) {
 }
 
 function onKeyDown(event) {
-	const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+	// Text fields get the keys (a check box with focus does not).
+	const typing = !!document.activeElement?.matches('input:not([type="checkbox"]):not([type="radio"]), textarea, select');
 	if (event.key === 'Escape') {
 		hidePopup();
 		closePanels();
-		if (fireteam.isOpen()) fireteam.close();
+		if (share.isOpen()) { share.close(); return; }
+		if (nav.current() !== 'main') nav.go('main');
 		return;
 	}
 	if ((event.key === 'Enter' || event.key === ' ') && !typing) {
@@ -169,23 +214,93 @@ function onKeyDown(event) {
 			return;
 		}
 	}
-	const menuOpen = [el.settingsSubMenu, el.langOpt, el.themes, el.anims].some(node => node.classList.contains('open')) ||
+	const menuOpen = [el.settingsSubMenu, el.langOpt, el.themes, el.anims, el.general].some(node => node.classList.contains('open')) ||
 		!el.about.classList.contains('closed');
-	const overlay = menuOpen || !el.popup.hidden || !document.getElementById('loadingFrame').classList.contains('closed');
-	if (!typing && !overlay && (event.key === 'ArrowUp' || event.key === 'ArrowDown') && fireteam.handleArrowKey(event)) return;
-	if (typing || fireteam.isOpen()) return;
-	if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-		const ids = [...state.players.keys()];
-		const index = ids.indexOf(state.currentId);
-		const next = event.key === 'ArrowLeft' ? index - 1 : index + 1;
-		if (index !== -1 && next >= 0 && next < ids.length) showPlayer(ids[next]);
+	const overlay = menuOpen || !el.popup.hidden || share.isOpen() || !document.getElementById('loadingFrame').classList.contains('closed');
+	if (typing || overlay) return;
+	if (/^[0-9]$/.test(event.key) && !event.ctrlKey && !event.altKey && !event.metaKey) { digitKey(Number(event.key)); return; }
+	nav.handleKey(event);
+}
+
+/**
+ * Digit keys. Main view: 1 Exotics, 2 Characters, 3 Vault (like the sidebar anchors).
+ * Other screens: digit n scrolls to player n (row, card or inventory; 0 = 10).
+ */
+function digitKey(digit) {
+	const behavior = animationsOff() ? 'auto' : 'smooth';
+	if (nav.current() === 'main') {
+		const anchor = ANCHORS[digit - 1];
+		if (!anchor) return;
+		document.getElementById(anchor.section)?.scrollIntoView({ behavior, block: 'start' });
+		setAnchor(anchor.anchor);
+		return;
 	}
+	const index = (digit === 0 ? 10 : digit) - 1;
+	const screen = document.querySelector('#Main > .open');
+	const targets = screen?.querySelectorAll('.matrix tbody tr, .act-card, #contentFireteam .playerMain');
+	const target = targets?.[index];
+	if (!target) return;
+	target.scrollIntoView({ behavior, block: target.matches('.playerMain') ? 'start' : 'nearest' });
+	target.classList.remove('key-flash');
+	void target.offsetWidth; // restart the animation
+	target.classList.add('key-flash');
+}
+
+/*********************************************************************************/
+/* Item filter list (funnel icon in the item popup -> filter matrix)             */
+/*********************************************************************************/
+
+const filterList = () => (Array.isArray(state.settings.filterItems) ? state.settings.filterItems : []);
+
+async function saveFilters(list) {
+	state.settings.filterItems = list;
+	await db.setSetting('filterItems', list);
+	if (nav.current().endsWith('Filter')) rerenderCurrent();
+}
+
+async function toggleFilter(icon) {
+	const name = icon.dataset.name;
+	const has = filterList().includes(name);
+	await saveFilters(has ? filterList().filter(n => n !== name) : [...filterList(), name]);
+	icon.classList.toggle('bx-filter-alt', has);
+	icon.classList.toggle('bxs-filter-alt', !has);
+	icon.classList.toggle('act', !has);
+	icon.title = t(has ? 'filterAdd' : 'filterRemove');
+	notify(t(has ? 'filterRemoved' : 'filterAdded', { name }), 'info', 2000);
+}
+
+async function removeFilter(name) {
+	await saveFilters(filterList().filter(n => n !== name));
+}
+
+/*********************************************************************************/
+/* Screen changes (nav.js)                                                       */
+/*********************************************************************************/
+
+let sidebarBeforeBookmarkRow = null;
+
+function onScreenChange(id, previous) {
+	hidePopup();
+	// Fireteam row: no sidebar. Bookmark row: the sidebar is closed, but the user can open it.
+	document.body.classList.toggle('fireteam-mode', nav.isFireteamRow(id));
+	if (nav.isBookmarkRow(id) && !nav.isBookmarkRow(previous)) {
+		sidebarBeforeBookmarkRow = el.sidebar.classList.contains('open');
+		toggleSidebar(false);
+	} else if (id === 'main' && sidebarBeforeBookmarkRow !== null) {
+		toggleSidebar(sidebarBeforeBookmarkRow);
+		sidebarBeforeBookmarkRow = null;
+	}
+	if (nav.isFireteamRow(id)) fireteam.activate(); else fireteam.deactivate();
+	if (nav.isBookmarkRow(id)) people.loadSelf(); // only loads when older than 5 minutes
+	if (id === 'main') renderCurrent(true);
+	else if (id !== 'fireteam') renderScreen(id);
 }
 
 function onOutsidePointer(event) {
-	const inside = [el.langOpt, el.settingsSubMenu, el.themes, el.anims, el.about].some(node => node.contains(event.target)) ||
+	const inside = [el.langOpt, el.settingsSubMenu, el.themes, el.anims, el.general, el.about].some(node => node.contains(event.target)) ||
 		event.target.closest('#settingsBtnCog');
 	if (!inside) closePanels();
+	if (share.isOpen() && !event.target.closest('#sharePopup, .share-trigger')) share.close();
 	if (!el.searchWrapper.contains(event.target)) el.searchWrapper.classList.remove('active');
 }
 
@@ -214,6 +329,7 @@ function closePanels() {
 	el.langOpt.classList.remove('open');
 	el.settingsSubMenu.classList.remove('open');
 	el.themes.classList.remove('open');
+	el.general.classList.remove('open');
 	closeAnims();
 	el.about.classList.add('closed');
 }
@@ -260,6 +376,32 @@ export function applyNoAnimations(on, save) {
 	if (save) db.setSetting('noAnimations', off);
 }
 
+export function applyCompact(on, save) {
+	const compact = !!on;
+	document.documentElement.classList.toggle('compact', compact);
+	el.compact.checked = compact;
+	state.settings.compact = compact;
+	if (save) db.setSetting('compact', compact);
+}
+
+// Easter egg per animation: the setting that stores it
+const EASTER_EGGS = { matrix: 'matrixD2', hive: 'hiveGreen' };
+
+export function applyEasterEggs() {
+	for (const [anim, key] of Object.entries(EASTER_EGGS)) {
+		const on = !!state.settings[key];
+		setEffectAlt(anim, on);
+		el.anims.querySelector(`.anim-opt[data-anim="${anim}"]`)?.classList.toggle('alt', on);
+	}
+}
+
+async function toggleEasterEgg(anim) {
+	const key = EASTER_EGGS[anim];
+	state.settings[key] = !state.settings[key];
+	applyEasterEggs();
+	await db.setSetting(key, state.settings[key]);
+}
+
 async function setAnimation(name) {
 	state.settings.animation = applyAnimation(name);
 	await db.setSetting('animation', state.settings.animation);
@@ -300,11 +442,24 @@ function setAnchor(id) {
 }
 
 let scrollRaf = 0;
+// The update banner starts at the top left corner of the player frame and sticks to
+// the top of the window when the page scrolls.
+function placeUpdateBanner() {
+	const banner = el.viewMain.querySelector('.playerUpdated');
+	const frame = el.viewMain.querySelector('.playerMain');
+	if (!banner || !frame) return;
+	const rect = frame.getBoundingClientRect();
+	banner.style.left = Math.round(rect.left) + 'px';
+	banner.style.top = Math.max(0, Math.round(rect.top)) + 'px';
+	banner.classList.toggle('stuck', rect.top <= 0);
+}
+
 function onScroll() {
 	if (scrollRaf) return;
 	scrollRaf = requestAnimationFrame(() => {
 		scrollRaf = 0;
 		hidePopup();
+		placeUpdateBanner();
 		let current = ANCHORS[0].anchor;
 		for (const a of ANCHORS) {
 			const section = document.getElementById(a.section);
@@ -425,10 +580,11 @@ function sortedInsert(player) {
 	state.players = new Map(sorted.map(p => [p.membershipId, p]));
 }
 
-export async function addPlayer(membershipId, membershipType) {
+// quiet = true (import of many players): the shown player does not change.
+export async function addPlayer(membershipId, membershipType, { quiet = false } = {}) {
 	if (!membershipId) return;
 	if (state.players.has(membershipId)) {
-		showPlayer(membershipId);
+		if (!quiet) showPlayer(membershipId);
 		return;
 	}
 	if (state.loading.has(membershipId)) return;
@@ -442,6 +598,7 @@ export async function addPlayer(membershipId, membershipType) {
 		// The requested id can be an old (cross-save) id. Use the id of the loaded profile.
 		if (state.players.has(player.membershipId)) {
 			row.remove();
+			if (quiet) return;
 			showPlayer(player.membershipId);
 			notify(t('playerAlreadyAdded', { name: player.bungieName || player.displayName }), 'info', 3000);
 			return;
@@ -450,7 +607,8 @@ export async function addPlayer(membershipId, membershipType) {
 		await db.savePlayer(player);
 		row.remove();
 		renderPlayerList();
-		showPlayer(player.membershipId);
+		if (nav.isBookmarkRow()) rerenderCurrent();
+		if (!quiet || !state.currentId) showPlayer(player.membershipId);
 		notify(t('playerAdded', { name: player.bungieName || player.displayName }), 'success', 2500);
 	} catch (error) {
 		console.error('Error adding player:', error);
@@ -458,6 +616,25 @@ export async function addPlayer(membershipId, membershipType) {
 		notify(t('playerLoadFailed', { msg: error.message }), 'error', 6000);
 	} finally {
 		state.loading.delete(membershipId);
+	}
+}
+
+/** Save a player that is already loaded (fireteam member) to the bookmarks: no new request. */
+export async function bookmarkLoaded(player, icon) {
+	if (!player) return;
+	const name = player.bungieName || player.displayName;
+	if (!state.players.has(player.membershipId)) {
+		sortedInsert(player);
+		await db.savePlayer(player);
+		renderPlayerList();
+		notify(t('playerAdded', { name }), 'success', 2500);
+	} else {
+		notify(t('playerAlreadyAdded', { name }), 'info', 2500);
+	}
+	if (icon) {
+		icon.classList.replace('bx-save', 'bxs-save');
+		icon.classList.add('saved');
+		icon.title = t('bookmarked');
 	}
 }
 
@@ -473,7 +650,8 @@ export async function refreshPlayer(membershipId, { silent = false } = {}) {
 		player.membershipId = old.membershipId; // keep the key stable
 		sortedInsert(player);
 		await db.savePlayer(player);
-		if (state.currentId === membershipId && !fireteam.isOpen()) renderCurrent(true);
+		if (state.currentId === membershipId && nav.current() === 'main') renderCurrent(true);
+		if (nav.isBookmarkRow()) rerenderCurrent();
 		if (!silent) notify(t('playerUpdated', { name: player.bungieName || player.displayName }), 'success', 2000);
 	} catch (error) {
 		console.error('Error refreshing player:', error);
@@ -495,6 +673,7 @@ async function removePlayer(membershipId) {
 		else { state.currentId = null; renderCurrent(); db.setSetting('currentPlayer', null); }
 	}
 	renderPlayerList();
+	if (nav.isBookmarkRow()) rerenderCurrent();
 	notify(t('playerRemoved', { name: player.bungieName || player.displayName }), 'info', 2500);
 }
 
@@ -512,6 +691,13 @@ export function showPlayer(membershipId) {
 	if (Date.now() - (player.updatedAt || 0) > C.PLAYER_STALE_MS || player.v !== C.PLAYER_MODEL_VERSION || builtWithOldManifest) {
 		refreshPlayer(membershipId, { silent: true });
 	}
+}
+
+/** Render all views again (new wishlist, new game data). */
+export function rerenderAll() {
+	renderCurrent(true);
+	fireteam.rerender();
+	rerenderCurrent();
 }
 
 // Render the current player in the main view.
@@ -561,7 +747,7 @@ function findOwnedCopy(player, group) {
 }
 
 function showPopup(tile) {
-	const player = state.players.get(tile.dataset.pid) || fireteam.getPlayer(tile.dataset.pid);
+	const player = people.findPlayer(tile.dataset.pid, fireteam.getPlayer);
 	const hash = Number(tile.dataset.h);
 	if (!player || !state.defs) return;
 	let info;
@@ -584,6 +770,7 @@ function showPopup(tile) {
 	}
 	hideTip();
 	info.wishlist = state.wishlist;
+	info.filtered = filterList().includes(info.def?.n);
 	el.popup.innerHTML = renderItemPopup(info, state.defs);
 	applyGodRollState();
 	el.popup.hidden = false;
@@ -698,6 +885,7 @@ async function setLang(lang) {
 	renderPlayerList();
 	renderCurrent(true); // UI texts change now, item names when the new data is ready
 	fireteam.rerender();
+	rerenderCurrent();
 	try {
 		startDefinitionsUpdate(await checkDefinitions(lang), lang);
 	} catch (error) {
@@ -778,6 +966,7 @@ function applyDefs(defs, announce) {
 	renderPlayerList();
 	renderCurrent(true);
 	fireteam.rerender();
+	rerenderCurrent();
 	if (announce) notify(t('gameDataUpdated'), 'success', 2500);
 	// Player models refer to manifest lists (exotics, catalysts): reload the shown player
 	const current = state.currentId && state.players.get(state.currentId);
@@ -802,11 +991,9 @@ async function retryDefinitions() {
 
 export function applyTheme(name) {
 	const theme = C.THEMES[name] ? name : C.DEFAULT_THEME;
-	const rootStyle = getComputedStyle(document.documentElement);
-	const css = C.THEMES[theme].css;
-	document.documentElement.style.setProperty('--grad0', rootStyle.getPropertyValue(`--theme${css}A`).trim());
-	document.documentElement.style.setProperty('--grad1', rootStyle.getPropertyValue(`--theme${css}B`).trim());
-	document.documentElement.style.setProperty('--gradM', rootStyle.getPropertyValue(`--theme${css}M`).trim());
+	// The colours come from html[data-theme] rules in conf.css (early.js sets the
+	// attribute before the loading screen shows).
+	document.documentElement.dataset.theme = theme;
 	document.documentElement.style.setProperty('--theme-inverse', C.THEMES[theme].inverse || '#ffb000');
 	el.themes.querySelectorAll('.theme-opt').forEach(node => node.classList.toggle('act', node.dataset.theme === theme));
 	return theme;
@@ -846,4 +1033,5 @@ function updateLoginButtons(loggedIn) {
 	el.loginBtn.classList.toggle('closed', loggedIn);
 	el.logoutBtn.classList.toggle('closed', !loggedIn);
 	if (fireteam.isOpen()) fireteam.refresh(); // show the fireteam at once after login / logout
+	people.loadSelf(); // self row of the screens (null after logout)
 }

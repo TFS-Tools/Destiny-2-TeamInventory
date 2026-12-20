@@ -16,7 +16,9 @@ const TABLES = [
 	'DestinyPresentationNodeDefinition',
 	'DestinyStatGroupDefinition',
 	'DestinySocketCategoryDefinition',
-	'DestinySandboxPerkDefinition'
+	'DestinySandboxPerkDefinition',
+	'DestinyActivityDefinition',      // raids and dungeons (activity cards)
+	'DestinyActivityModeDefinition'   // PvP / Gambit / Trials mode names
 ];
 
 const WORKER_CONSTANTS = {

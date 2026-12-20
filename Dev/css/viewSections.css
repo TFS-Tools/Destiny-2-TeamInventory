@@ -45,7 +45,10 @@
 		display: none;
 	}
 
-	body.fireteam-mode #Main
+	/* Also stronger than ".sidebar.open ~ #Main" (sidebar.css): the sidebar is hidden here */
+	body.fireteam-mode #Main,
+	body.fireteam-mode .sidebar.open ~ #Main,
+	body.fireteam-mode #Main.sidebar-open
 	{
 		left: 0;
 		width: 100%;

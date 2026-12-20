@@ -113,8 +113,25 @@ function buildDefinitions(tables, C) {
 		socketCats: {},   // hash -> { n: name, s: categoryStyle }
 		exoticWeapons: [],
 		exoticArmor: [],
-		catalystRecords: []
+		catalystRecords: [],
+		activities: {},   // raid / dungeon hash -> { n: name without version, k: 'r' | 'd' }
+		modes: {}         // activity mode type -> name (PvP, Gambit, Trials)
 	};
+
+	/* Raids and dungeons (activity cards): all versions (normal, master ...) share one name */
+	const ACTIVITY_KINDS = { 2043403989: 'r', 608898761: 'd' }; // activity types Raid, Dungeon
+	const NOT_RAID_DESTINATIONS = new Set([3789736692]); // Pantheon and "Featured" raid playlists
+	for (const act of Object.values(tables.DestinyActivityDefinition || {})) {
+		const kind = !NOT_RAID_DESTINATIONS.has(act.destinationHash) && ACTIVITY_KINDS[act.activityTypeHash];
+		const name = (act.originalDisplayProperties && act.originalDisplayProperties.name) ||
+			(act.displayProperties && act.displayProperties.name) || '';
+		const base = name.replace(/:.*$/, '').replace(/\s*\(.*\)\s*$/, '').trim();
+		if (kind && base && !act.redacted) out.activities[act.hash] = { n: base, k: kind };
+	}
+	for (const mode of Object.values(tables.DestinyActivityModeDefinition || {})) {
+		const name = mode.displayProperties && mode.displayProperties.name;
+		if (name && mode.modeType !== undefined && !out.modes[mode.modeType]) out.modes[mode.modeType] = name;
+	}
 
 	/* Stats */
 	for (const hash of [...C.CHAR_STAT_ORDER, C.POWER_STAT]) {
@@ -200,6 +217,7 @@ function buildDefinitions(tables, C) {
 		else if (pc === 'enhancements.v2_general') kind = 'g';
 		else if (pc.startsWith('core.gear_systems.armor_tiering.plugs.tuning')) kind = 't';
 		else if (pc.startsWith('enhancements.')) kind = 'm';
+		else if (pc.startsWith('v400.plugs.weapons.masterworks.stat')) kind = 'w'; // weapon masterwork (god-roll level)
 		// All other plugs (perks, frames, masterworks, mods, shaders, ornaments):
 		// only with a name, for the item details.
 		if (!kind && !dp.name) continue;

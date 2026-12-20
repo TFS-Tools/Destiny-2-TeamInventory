@@ -1,0 +1,8 @@
+{
+  "name": "d2-teaminventory",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.mjs\""
+  }
+}

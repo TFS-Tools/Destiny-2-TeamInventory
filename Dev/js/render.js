@@ -5,6 +5,8 @@
 import * as C from './config.js';
 import { t, getLanguage } from './i18n.js';
 import { isCollected, catalystProgress } from './player.js';
+import { godRoll, godRollLevel } from './godroll.js';
+import { state } from './state.js';
 
 export const PLACEHOLDER = 'css/images/placeholder.png';
 
@@ -18,7 +20,7 @@ export function imgUrl(path) {
 	return path.startsWith('http') ? path : C.BNET + path;
 }
 
-function itemTitle(def) {
+export function itemTitle(def) {
 	return def.t ? `${def.n} (${def.t})` : def.n;
 }
 
@@ -38,7 +40,7 @@ export function relativeTime(timestamp, short = false) {
 }
 
 /* Single item tile (character inventory, equipment, vault) */
-function itemTile(item, player, defs) {
+export function itemTile(item, player, defs) {
 	const def = defs.items[item.h];
 	if (!def) return '';
 	const isArmor = C.ARMOR_BUCKETS.includes(def.b);
@@ -46,6 +48,9 @@ function itemTile(item, player, defs) {
 	if (item.eq) classes.push('equipped');
 	if (item.mw) classes.push('master');
 	if (def.r === 6) classes.push('exotic');
+	// God roll (DIM wishlist): 100 % = blue border, 90 % / 80 % = dimmer blue (1 / 2 mismatches)
+	const level = !isArmor && state.wishlist ? godRollLevel(def, item, defs, state.wishlist) : 0;
+	if (level) classes.push('godroll', 'gr-' + level);
 
 	let html = `<div class="${classes.join(' ')}" data-kind="item" data-pid="${esc(player.membershipId)}" data-iid="${esc(item.id)}" data-h="${item.h}" tabindex="0" title="${esc(itemTitle(def))}">`;
 	html += `<img src="${esc(imgUrl(def.i))}" alt="" loading="lazy">`;
@@ -72,6 +77,7 @@ function itemTile(item, player, defs) {
 		}
 	}
 	html += (item.p || '') + '</div>';
+	if (level) html += `<div class="godroll-border" title="${esc(t('godRollLevel', { n: level }))}"></div>`;
 	html += '</div>';
 	return html;
 }
@@ -84,111 +90,190 @@ function sortItems(items, defs) {
 	});
 }
 
-/* Exotic collection */
-function exoticWeaponsHtml(player, defs, anchors) {
-	let html = `<div class="item-list"><div ${anchors ? 'id="anch-exos" ' : ''}class="heading">${esc(defs.vendors?.exoticWeapons || 'Exotic Weapons')}</div>`;
-	for (const bucket of C.WEAPON_BUCKETS) {
-		const weapons = defs.exoticWeapons.filter(w => w.b === bucket);
-		if (weapons.length === 0) continue;
-		html += `<div class="exo-weapons"><div class="headline-weapon-bucket">${esc(defs.buckets[bucket])}</div>`;
-		for (const weapon of weapons) {
-			const collected = isCollected(player, weapon);
-			const progress = catalystProgress(player, weapon.cat);
-			const classes = ['itemIconContainer'];
-			if (!collected) classes.push('unavailable');
-			let style = '';
-			// progress: null = no catalyst, 0..99 = open (ring shows progress), 100 = done
-			if (progress === 100) {
-				classes.push('catalyst-progress', 'completed');
-			} else if (progress !== null && weapon.cat) {
-				classes.push('catalyst-progress');
-				style = ` style="--progression-deg: ${(progress * 3.6).toFixed(1)}deg"`;
-			}
-			let title = itemTitle(weapon);
-			if (progress !== null && weapon.cat) title += ` – ${t('catalyst')} ${progress}%`;
-			html += `<div class="${classes.join(' ')}" data-kind="exotic" data-pid="${esc(player.membershipId)}" data-h="${weapon.h}" data-progress="${progress ?? ''}" tabindex="0" title="${esc(title)}"${style}>` +
-				`<img src="${esc(imgUrl(weapon.i))}" alt="" loading="lazy">` +
-				'<div class="catalyst-border"></div>' +
-				'</div>';
-		}
-		html += '</div>';
-	}
-	return html + '</div>';
+/* Layout helpers ---------------------------------------------------------------
+   slotGrid(): rows = item slots, columns = classes or characters.
+   Wide frame: a grid with a vertical slot label on the left, rows aligned across the
+   columns. Narrow frame (container query in app.css): one block per column; each cell
+   then shows its own slot label. "order" keeps the column blocks together. */
+
+function countHtml(have, total) {
+	return total === undefined
+		? `<span class="grp-count">${esc(have)}</span>`
+		: `<span class="grp-count${have === total ? ' full' : ''}">${esc(have)}/${esc(total)}</span>`;
 }
 
-function exoticArmorHtml(player, defs) {
-	let html = `<div class="item-list"><div class="heading">${esc(defs.vendors?.exoticArmor || 'Exotic Armor')}</div>`;
-	C.ARMOR_BUCKETS.forEach((bucket, bucketIndex) => {
-		html += '<div class="exo-armor-bucket">';
-		C.CLASS_ORDER.forEach((classType, classIndex) => {
-			const pieces = defs.exoticArmor.filter(a => a.b === bucket && a.c === classType);
-			html += '<div class="exo-armor-class">';
-			if (bucketIndex === 0) html += `<div class="headline-armor-class">${esc(defs.classes[classType] || '')}</div>`;
-			html += `<div class="headline-armor-bucket">${classIndex === 0 ? esc(defs.buckets[bucket]) : '&emsp;'}</div>`;
-			for (const piece of pieces) {
-				const collected = isCollected(player, piece);
-				html += `<div class="itemIconContainer${collected ? '' : ' unavailable'}" data-kind="exotic" data-pid="${esc(player.membershipId)}" data-h="${piece.h}" tabindex="0" title="${esc(itemTitle(piece))}">` +
-					`<img src="${esc(imgUrl(piece.i))}" alt="" loading="lazy"></div>`;
-			}
-			html += '</div>';
+// classTypes[c]: class of column c (light class tint), or undefined.
+function slotGrid(columns, rows, classTypes = []) {
+	const n = columns.length;
+	const tint = (c) => (classTypes[c] !== undefined ? ` cls-${classTypes[c]}` : '');
+	let html = `<div class="slot-grid" style="--cols:${n}"><div class="sg-corner"></div>`;
+	columns.forEach((col, c) => {
+		html += `<div class="sg-head${tint(c)}" style="--o:${c * 100}">${col}</div>`;
+	});
+	rows.forEach((row, r) => {
+		html += `<div class="sg-label"><span>${esc(row.label)}</span></div>`;
+		row.cells.forEach((cell, c) => {
+			html += `<div class="sg-cell${r % 2 ? ' odd' : ''}${tint(c)}" style="--o:${c * 100 + r + 1}">` +
+				`<div class="sg-cell-label">${esc(row.label)}${cell.count || ''}</div>` +
+				`<div class="sg-tiles">${cell.html}</div></div>`;
 		});
-		html += '</div>';
 	});
 	return html + '</div>';
 }
 
-/* Characters */
-function charactersHtml(player, defs, anchors) {
-	// .charSection scrolls sideways on narrow screens, so the 3 columns stay aligned
-	let html = `<div class="charSection"><div ${anchors ? 'id="anch-equip" ' : ''}class="charList">`;
-	for (const character of player.characters) {
-		html += '<div class="charEmblemImg">' +
-			`<img src="${esc(imgUrl(character.emblem))}" alt="">` +
-			`<div class="charEmblemClass">${esc(defs.classes[character.c] || '')}</div>` +
-			`<div class="charEmblemLvl">&#10023;${esc(character.light)}</div>` +
-			'<div class="charStats">';
-		for (const statHash of C.CHAR_STAT_ORDER) {
-			const stat = defs.stats[statHash];
-			const value = character.stats[statHash] ?? 0;
-			const tip = stat ? `${stat.n}: ${value}${stat.d ? ' – ' + stat.d : ''}` : String(value);
-			html += `<div class="charStatsItem" title="${esc(tip)}"><img src="${esc(imgUrl(stat?.i))}" alt=""><span>${esc(value)}</span></div>`;
-		}
-		html += '</div></div>';
-	}
-	html += '</div><br style="clear:left"><br>';
+// Full-width slot rows (weapons): label with count above the tiles
+function slotRows(rows) {
+	return '<div class="slot-rows">' + rows.map(row =>
+		`<div class="sr-row"><div class="sr-label">${esc(row.label)}${row.count || ''}</div><div class="sg-tiles">${row.html}</div></div>`
+	).join('') + '</div>';
+}
 
-	for (const bucket of C.BUCKETS) {
-		html += '<div class="charItemBucket">';
-		for (const character of player.characters) {
-			html += '<div class="charItems"><div class="charItemsEquip">';
-			for (const item of character.equipped) {
-				if (defs.items[item.h]?.b === bucket) html += itemTile(item, player, defs);
-			}
-			html += '</div><div class="charItemsInv">';
-			const inventory = sortItems(character.inventory.filter(item => defs.items[item.h]?.b === bucket), defs);
-			for (const item of inventory) html += itemTile(item, player, defs);
-			html += '</div></div>';
-		}
-		html += '</div>';
+function sectionHead(title, id, extra = '') {
+	return `<div ${id ? `id="${id}" ` : ''}class="heading">${esc(title)}${extra}</div>`;
+}
+
+/* Exotic collection */
+export function exoticArmorTile(player, piece) {
+	const collected = isCollected(player, piece);
+	return {
+		collected,
+		html: `<div class="itemIconContainer${collected ? '' : ' unavailable'}" data-kind="exotic" data-pid="${esc(player.membershipId)}" data-h="${piece.h}" tabindex="0" title="${esc(itemTitle(piece))}">` +
+			`<img src="${esc(imgUrl(piece.i))}" alt="" loading="lazy"></div>`
+	};
+}
+
+export function exoticWeaponTile(player, weapon) {
+	const collected = isCollected(player, weapon);
+	const progress = catalystProgress(player, weapon.cat);
+	const classes = ['itemIconContainer'];
+	if (!collected) classes.push('unavailable');
+	let style = '';
+	// progress: null = no catalyst, 0..99 = open (ring shows progress), 100 = done
+	if (progress === 100) {
+		classes.push('catalyst-progress', 'completed');
+	} else if (progress !== null && weapon.cat) {
+		classes.push('catalyst-progress');
+		style = ` style="--progression-deg: ${(progress * 3.6).toFixed(1)}deg"`;
+	}
+	let title = itemTitle(weapon);
+	if (progress !== null && weapon.cat) title += ` – ${t('catalyst')} ${progress}%`;
+	return {
+		collected,
+		html: `<div class="${classes.join(' ')}" data-kind="exotic" data-pid="${esc(player.membershipId)}" data-h="${weapon.h}" data-progress="${progress ?? ''}" tabindex="0" title="${esc(title)}"${style}>` +
+			`<img src="${esc(imgUrl(weapon.i))}" alt="" loading="lazy"><div class="catalyst-border"></div></div>`
+	};
+}
+
+function exoticCollectionHtml(player, defs, anchors) {
+	// Weapons: one row per slot
+	let haveW = 0;
+	const weaponRows = [];
+	for (const bucket of C.WEAPON_BUCKETS) {
+		const tiles = defs.exoticWeapons.filter(w => w.b === bucket).map(w => exoticWeaponTile(player, w));
+		if (!tiles.length) continue;
+		const have = tiles.filter(x => x.collected).length;
+		haveW += have;
+		weaponRows.push({ label: defs.buckets[bucket], count: countHtml(have, tiles.length), html: tiles.map(x => x.html).join('') });
+	}
+
+	// Armor: rows = slots, columns = classes
+	let haveA = 0;
+	const classHave = C.CLASS_ORDER.map(() => 0);
+	const classTotal = C.CLASS_ORDER.map(() => 0);
+	const armorRows = C.ARMOR_BUCKETS.map(bucket => ({
+		label: defs.buckets[bucket],
+		cells: C.CLASS_ORDER.map((classType, c) => {
+			const pieces = defs.exoticArmor.filter(a => a.b === bucket && a.c === classType);
+			let have = 0;
+			const html = pieces.map(piece => {
+				const tile = exoticArmorTile(player, piece);
+				if (tile.collected) have++;
+				return tile.html;
+			}).join('');
+			haveA += have;
+			classHave[c] += have;
+			classTotal[c] += pieces.length;
+			return { html, count: countHtml(have, pieces.length) };
+		})
+	}));
+	const classHeads = C.CLASS_ORDER.map((classType, c) =>
+		`<div class="sg-head-title">${esc(defs.classes[classType] || '')}${countHtml(classHave[c], classTotal[c])}</div>`);
+
+	return '<section class="inv-section exo-section">' +
+		sectionHead(defs.vendors?.exoticWeapons || 'Exotic Weapons', anchors ? 'anch-exos' : '', countHtml(haveW, defs.exoticWeapons.length)) +
+		slotRows(weaponRows) +
+		sectionHead(defs.vendors?.exoticArmor || 'Exotic Armor', '', countHtml(haveA, defs.exoticArmor.length)) +
+		slotGrid(classHeads, armorRows, C.CLASS_ORDER) +
+		'</section>';
+}
+
+/* Characters: rows = slots, columns = characters. Each cell: the equipped item, then
+   the inventory of that slot. */
+function characterHeadHtml(character, defs) {
+	let html = '<div class="charEmblemImg">' +
+		`<img src="${esc(imgUrl(character.emblem))}" alt="">` +
+		`<div class="charEmblemClass">${esc(defs.classes[character.c] || '')}</div>` +
+		`<div class="charEmblemLvl">&#10023;${esc(character.light)}</div></div><div class="charStats">`;
+	for (const statHash of C.CHAR_STAT_ORDER) {
+		const stat = defs.stats[statHash];
+		const value = character.stats[statHash] ?? 0;
+		const tip = stat ? `${stat.n}: ${value}${stat.d ? ' – ' + stat.d : ''}` : String(value);
+		html += `<div class="charStatsItem" title="${esc(tip)}"><img src="${esc(imgUrl(stat?.i))}" alt=""><span>${esc(value)}</span></div>`;
 	}
 	return html + '</div>';
 }
 
-/* Vault */
+function charactersHtml(player, defs, anchors) {
+	const rows = C.BUCKETS.map(bucket => ({
+		label: defs.buckets[bucket],
+		cells: player.characters.map(character => {
+			const equipped = character.equipped.filter(item => defs.items[item.h]?.b === bucket);
+			const inventory = sortItems(character.inventory.filter(item => defs.items[item.h]?.b === bucket), defs);
+			const html = equipped.map(item => itemTile(item, player, defs)).join('') +
+				(inventory.length ? '<span class="sg-divider"></span>' + inventory.map(item => itemTile(item, player, defs)).join('') : '');
+			return { html, count: inventory.length ? countHtml(inventory.length) : '' };
+		})
+	}));
+	const heads = player.characters.map(character => characterHeadHtml(character, defs));
+	return `<section ${anchors ? 'id="anch-equip" ' : ''}class="inv-section char-section">${slotGrid(heads, rows, player.characters.map(c => c.c))}</section>`;
+}
+
+/* Vault: weapons in full-width slot rows; armor in rows = slots, columns = classes */
 function vaultHtml(player, defs, anchors) {
-	let html = `<br style="clear:left"><br><div ${anchors ? 'id="anch-vault" ' : ''}class="heading">${esc(defs.vendors?.vault || 'Vault')}</div>`;
-	for (const bucket of C.BUCKETS) {
-		const items = sortItems(player.vault.filter(item => defs.items[item.h]?.b === bucket), defs);
-		if (items.length === 0) continue;
-		html += `<div class="vaultItems"><div class="headline-vault-bucket">${esc(defs.buckets[bucket])} <span>${items.length}</span></div>`;
-		for (const item of items) html += itemTile(item, player, defs);
-		html += '</div>';
-	}
-	return html;
+	const inBucket = bucket => sortItems(player.vault.filter(item => defs.items[item.h]?.b === bucket), defs);
+	const weaponRows = C.WEAPON_BUCKETS.map(bucket => {
+		const items = inBucket(bucket);
+		return { label: defs.buckets[bucket], count: countHtml(items.length), html: items.map(item => itemTile(item, player, defs)).join('') };
+	}).filter(row => row.html);
+
+	// Armor for all classes (classType 3) goes to the first column
+	const classOf = item => {
+		const c = defs.items[item.h]?.c;
+		return C.CLASS_ORDER.includes(c) ? c : C.CLASS_ORDER[0];
+	};
+	const classTotal = C.CLASS_ORDER.map(() => 0);
+	const armorRows = C.ARMOR_BUCKETS.map(bucket => {
+		const items = inBucket(bucket);
+		return {
+			label: defs.buckets[bucket],
+			cells: C.CLASS_ORDER.map((classType, c) => {
+				const mine = items.filter(item => classOf(item) === classType);
+				classTotal[c] += mine.length;
+				return { html: mine.map(item => itemTile(item, player, defs)).join(''), count: countHtml(mine.length) };
+			})
+		};
+	});
+	const classHeads = C.CLASS_ORDER.map((classType, c) =>
+		`<div class="sg-head-title">${esc(defs.classes[classType] || '')}${countHtml(classTotal[c])}</div>`);
+
+	return '<section class="inv-section vault-section">' +
+		sectionHead(defs.vendors?.vault || 'Vault', anchors ? 'anch-vault' : '', countHtml(player.vault.length)) +
+		slotRows(weaponRows) + slotGrid(classHeads, armorRows, C.CLASS_ORDER) +
+		'</section>';
 }
 
 /* Player header */
-function headerHtml(player) {
+function headerHtml(player, { save = false, saved = false } = {}) {
 	const logo = C.PLATFORM_LOGOS.includes(player.membershipType)
 		? `<img class="platformLogo" src="css/images/logo${player.membershipType}.svg" alt="">` : '';
 	const avatar = player.avatar ? `<img class="playerAvatar" src="${esc(player.avatar)}" alt="">` : '';
@@ -201,20 +286,20 @@ function headerHtml(player) {
 		'</div></div>' +
 		`<div class="playerUpdated" data-ts="${Number(player.updatedAt) || 0}" title="${esc(t('updated', { t: relativeTime(player.updatedAt) }))}">` +
 		`<span class="upd-time">${esc(relativeTime(player.updatedAt, true))}</span>` +
+		(save ? `<i class="bx ${saved ? 'bxs-save saved' : 'bx-save'} save-player" data-action="save-player" data-pid="${esc(player.membershipId)}" title="${esc(t(saved ? 'bookmarked' : 'saveBookmark'))}" role="button" tabindex="0"></i>` : '') +
 		`<i class="bx bx-refresh" data-action="refresh-player" data-pid="${esc(player.membershipId)}" title="${esc(t('refresh'))}" role="button" tabindex="0"></i></div>` +
 		'</div><br>';
 }
 
 /**
  * Full player view. anchors = false for the fireteam view (no duplicate ids).
+ * save = true shows the diskette (save to bookmarks); saved = already bookmarked.
  */
-export function renderPlayer(player, defs, { anchors = true } = {}) {
+export function renderPlayer(player, defs, { anchors = true, save = false, saved = false } = {}) {
 	let html = `<div class="playerMain" data-player="${esc(player.membershipId)}">`;
-	html += headerHtml(player);
+	html += headerHtml(player, { save, saved });
 	if (player.privateInventory) html += `<div class="private-note"><i class="bx bx-lock-alt"></i> ${esc(t('privateInventory'))}</div>`;
-	html += exoticWeaponsHtml(player, defs, anchors);
-	html += exoticArmorHtml(player, defs);
-	html += '<br style="clear:left"><br>';
+	html += exoticCollectionHtml(player, defs, anchors);
 	html += charactersHtml(player, defs, anchors);
 	html += vaultHtml(player, defs, anchors);
 	html += '</div><br><br>';
@@ -228,41 +313,6 @@ export function renderEmpty() {
 /* Item details popup */
 // Stat rows like in the game: name, bar (value of maximum) and value; numeric stats
 // (for example Rounds Per Minute, Magazine) show only the number.
-const WEAPON_PERKS_CAT = 4241085061;
-
-// Community god roll of a weapon (DIM wishlist summary: perk -> number of rolls).
-// For each perk socket: the most recommended perk of the same type (barrel, magazine,
-// trait ...). Returns the perks, the stat change against the current roll and the
-// names of all recommended perks; null when the wishlist has no entry.
-function godRoll(def, item, defs, wishlist) {
-	const entry = wishlist?.[item?.h];
-	const cat = def.sc?.find(([hash]) => hash === WEAPON_PERKS_CAT);
-	if (!entry || !item.pl || !cat) return null;
-	const wished = Object.entries(entry).map(([hash, count]) => ({ plug: defs.plugs[hash], count }))
-		.filter(w => w.plug?.n).sort((a, b) => b.count - a.count);
-	if (!wished.length) return null;
-	const names = new Set(wished.map(w => w.plug.n));
-	const used = new Set();
-	const picks = [];
-	const delta = {};
-	const add = (plug, sign) => { for (const [hash, value] of plug.s || []) delta[hash] = (delta[hash] || 0) + sign * value; };
-	for (const index of cat[1]) {
-		const current = defs.plugs[item.pl[index]];
-		if (!current || current.e || !current.y) continue;
-		const sameType = w => !used.has(w.plug.n) && w.plug.y === current.y;
-		// Enhanced perks have their own type ("Enhanced Trait"); the wishlist lists the base perk.
-		const similarType = w => !used.has(w.plug.n) && w.plug.y && (current.y.endsWith(w.plug.y) || w.plug.y.endsWith(current.y));
-		let best = wished.find(sameType) || wished.find(similarType);
-		if (!best) continue;
-		const own = wished.find(w => w.plug.n === current.n);
-		if (own && own.count === best.count) best = own; // keep the current perk on a tie
-		used.add(best.plug.n);
-		picks.push(best.plug);
-		if (best.plug.n !== current.n) { add(current, -1); add(best.plug, 1); }
-	}
-	return picks.length ? { picks, delta, names } : null;
-}
-
 function godRollHeadHtml(god) {
 	const list = god.picks.map(p => esc(p.n)).join('<br>');
 	return `<div class="ips-head"><span class="ips-head-label gr-only">${esc(t('godRoll'))}</span>` +
@@ -396,6 +446,8 @@ export function renderItemPopup(info, defs) {
 	const flavor = def.f ? `<div class="item-popup-flavor">${esc(def.f)}</div>` : '';
 	return `<div class="item-popup-head${def.r === 6 ? ' exotic' : ''}">` +
 		`<img src="${esc(imgUrl(def.i))}" alt=""><div class="item-popup-name">${esc(def.n)}</div>` +
-		`<i class="bx bx-x" data-action="close-popup" role="button" tabindex="0"></i></div>` +
+		'<div class="item-popup-tools"><i class="bx bx-x" data-action="close-popup" role="button" tabindex="0"></i>' +
+		(def.n ? `<i class="bx ${info.filtered ? 'bxs-filter-alt act' : 'bx-filter-alt'} item-popup-filter" data-action="toggle-filter" data-name="${esc(def.n)}" title="${esc(t(info.filtered ? 'filterRemove' : 'filterAdd'))}" role="button" tabindex="0"></i>` : '') +
+		'</div></div>' +
 		`<div class="item-popup-body"><div class="item-popup-info">${rows.join('')}</div>${details}${flavor}</div>`;
 }

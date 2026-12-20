@@ -339,8 +339,8 @@
 	
 	.settingsThemes #red i
 	{
-		background-color: var(--themeRedA);
-		background-image: linear-gradient(135deg, var(--themeRedA) 0%, var(--themeRedM) 55%, var(--themeRedB) 100%);
+		background-color: var(--themeRedA) ;
+		background-image: linear-gradient(135deg, var(--themeRedA) 0%, var(--themeRedM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -348,7 +348,7 @@
 	.settingsThemes #blue i
 	{
 		background-color: var(--themeBlueA);
-		background-image: linear-gradient(135deg, var(--themeBlueA) 0%, var(--themeBlueM) 55%, var(--themeBlueB) 100%);
+		background-image: linear-gradient(135deg, var(--themeBlueA) 0%, var(--themeBlueM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -356,7 +356,7 @@
 	.settingsThemes #green i
 	{
 		background-color: var(--themeGreenA);
-		background-image: linear-gradient(135deg, var(--themeGreenA) 0%, var(--themeGreenM) 55%, var(--themeGreenB) 100%);
+		background-image: linear-gradient(135deg, var(--themeGreenA) 0%, var(--themeGreenM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -364,7 +364,7 @@
 	.settingsThemes #yellow i
 	{
 		background-color: var(--themeYellowA);
-		background-image: linear-gradient(135deg, var(--themeYellowA) 0%, var(--themeYellowM) 55%, var(--themeYellowB) 100%);
+		background-image: linear-gradient(135deg, var(--themeYellowA) 0%, var(--themeYellowM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -372,7 +372,7 @@
 	.settingsThemes #orange i
 	{
 		background-color: var(--themeOrangeA);
-		background-image: linear-gradient(135deg, var(--themeOrangeA) 0%, var(--themeOrangeM) 55%, var(--themeOrangeB) 100%);
+		background-image: linear-gradient(135deg, var(--themeOrangeA) 0%, var(--themeOrangeM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -380,23 +380,23 @@
 	.settingsThemes #purple i
 	{
 		background-color: var(--themePurpleA);
-		background-image: linear-gradient(135deg, var(--themePurpleA) 0%, var(--themePurpleM) 55%, var(--themePurpleB) 100%);
+		background-image: linear-gradient(135deg, var(--themePurpleA) 0%, var(--themePurpleM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
 	
 	.settingsThemes #black i
 	{
-		background-color: var(--themeBlackA);
-		background-image: linear-gradient(135deg, var(--themeBlackA) 0%, var(--themeBlackM) 55%, var(--themeBlackB) 100%);
+		background: var(--themeBlackA);
+		background: linear-gradient(135deg, var(--themeBlackA) 0%, var(--themeBlackM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
 	
 	.settingsThemes #white i
 	{
-		background-color: var(--themeWhiteA);
-		background-image: linear-gradient(135deg, var(--themeWhiteA) 0%, var(--themeWhiteM) 55%, var(--themeWhiteB) 100%);
+		background: var(--themeWhiteA);
+		background: linear-gradient(135deg, var(--themeWhiteA) 0%, var(--themeWhiteM) 100%);
 		-webkit-background-clip: text;
 		-webkit-text-fill-color: transparent;
 	}
@@ -456,7 +456,7 @@
 		top: 0%;
 		height: 100%;
 		width: 0;
-		background: var(--grad2);
+		background: var(--sideTint);
 		padding: 0px 0px;
 		width: 0;
 		z-index: 99;

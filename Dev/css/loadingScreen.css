@@ -7,7 +7,7 @@
     position: fixed;
     top: 0;
     left: 0;
-    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+    background: var(--gradient); /* theme background (data-theme is set early) */
     height: 100%;
     width: 100%;
     z-index: 1000;
@@ -60,7 +60,7 @@
 
 .loading-progress-bar {
     height: 100%;
-    background: linear-gradient(90deg, #ff6b35, #f7931e, #ff6b35);
+    background: linear-gradient(90deg, var(--grad0), var(--gradM), var(--grad0)); /* theme colours */
     border-radius: 2px;
     width: 0%;
     transition: width 0.3s ease;

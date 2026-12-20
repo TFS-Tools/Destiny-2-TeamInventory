@@ -72,8 +72,8 @@
 
 /* EXOTIC ITEMS: thin gold frame like in game */
 
-	.charItems .itemIconContainer.exotic:not(.equipped) > img:first-child,
-	.vaultItems .itemIconContainer.exotic > img:first-child
+	.char-section .itemIconContainer.exotic:not(.equipped) > img:first-child,
+	.vault-section .itemIconContainer.exotic > img:first-child
 	{
 		box-shadow: inset 0 0 0 1px var(--exotic);
 	}
@@ -191,6 +191,16 @@
 	{
 		color: #fff;
 		transform: rotate(360deg);
+	}
+
+	/* Diskette in the fireteam view: save the player to the bookmarks */
+	.playerUpdated .save-player:hover { transform: none; }
+
+	.playerUpdated .save-player.saved
+	{
+		color: var(--grad0, #fff);
+		opacity: 0.9;
+		cursor: default;
 	}
 
 /* ITEM POPUP */
@@ -474,14 +484,15 @@
 		to { transform: rotate(360deg); }
 	}
 
-/* SETTINGS BUTTONS (cog | fireteam | login) */
+/* SETTINGS BUTTONS (cog | fireteam | bookmarks | login) */
 
 	.settingsBtns > div
 	{
-		width: 33%;
+		width: 25%;
 	}
 
-	#settingsBtnFireteam
+	#settingsBtnFireteam,
+	#settingsBtnBookmarks
 	{
 		display: flex;
 		align-items: center;
@@ -491,7 +502,8 @@
 		transition: color 0.3s;
 	}
 
-	#settingsBtnFireteam:hover
+	#settingsBtnFireteam:hover,
+	#settingsBtnBookmarks:hover
 	{
 		color: var(--hovercolor);
 	}
@@ -621,38 +633,6 @@
 	:root { --main-left: 0px; }
 	body:has(.sidebar.open) { --main-left: var(--sidebar-width); }
 
-	/* Fireteam top zone: invisible strip at the top of the main area.
-	   Hover shows only the up arrow (no background). */
-	.fireteam-top-zone
-	{
-		position: fixed;
-		top: 0;
-		left: var(--main-left);
-		right: 0;
-		height: 34px;
-		z-index: 90; /* below the sidebar (99) */
-		display: flex;
-		align-items: flex-start;
-		justify-content: center;
-		padding-top: 2px;
-		cursor: pointer;
-		transition: left 0.5s ease;
-	}
-
-	.fireteam-top-zone .tri-arrow
-	{
-		opacity: 0;
-		transform: translateY(-6px);
-		transition: opacity 0.2s, transform 0.2s;
-	}
-
-	.fireteam-top-zone:hover .tri-arrow,
-	.fireteam-top-zone:focus-visible .tri-arrow
-	{
-		opacity: 1;
-		transform: translateY(0);
-	}
-
 	/* Stacked triple arrow (like a walkway sign): white chevrons with a black
 	   outline; the light runs from the bottom arrow to the top arrow. */
 	.tri-arrow
@@ -695,47 +675,6 @@
 		0%, 100% { opacity: 0.15; }
 		15%, 35% { opacity: 1; }
 		55% { opacity: 0.15; }
-	}
-
-	body.fireteam-mode .fireteam-top-zone,
-	body:has(.loadingFrame:not(.closed)) .fireteam-top-zone
-	{
-		display: none;
-	}
-
-	/* Bottom zone: only in the fireteam view; hover shows the down arrows */
-	.fireteam-bottom-zone
-	{
-		position: fixed;
-		bottom: 0;
-		left: 0;
-		right: 0;
-		height: 40px;
-		z-index: 90;
-		display: none;
-		align-items: flex-end;
-		justify-content: center;
-		padding-bottom: 4px;
-		cursor: pointer;
-	}
-
-	body.fireteam-mode .fireteam-bottom-zone
-	{
-		display: flex;
-	}
-
-	.fireteam-bottom-zone .tri-arrow
-	{
-		opacity: 0;
-		transform: translateY(6px);
-		transition: opacity 0.2s, transform 0.2s;
-	}
-
-	.fireteam-bottom-zone:hover .tri-arrow,
-	.fireteam-bottom-zone:focus-visible .tri-arrow
-	{
-		opacity: 1;
-		transform: translateY(0);
 	}
 
 	/* Scroll / pull gesture indicator: arrows and text only, no background */
@@ -961,6 +900,27 @@
 		opacity: 0.45;
 	}
 
+/* GOD-ROLL BORDER (DIM wishlist): same ring as the catalyst border, in blue.
+   100 % = all perks and the masterwork match, 90 % = 1 mismatch, 80 % = 2 mismatches. */
+
+	.itemIconContainer .godroll-border
+	{
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		pointer-events: none;
+		border-radius: calc(var(--iconSize) * 0.1 + 2.5px);
+		padding: 3px;
+		background: #3fa9ff;
+		-webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+		-webkit-mask-composite: xor;
+		mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+	}
+
+	.itemIconContainer.gr-90 .godroll-border { background: rgba(63, 169, 255, 0.55); }
+	.itemIconContainer.gr-80 .godroll-border { background: rgba(63, 169, 255, 0.28); }
+	.itemIconContainer > img:not(.loaded) ~ .godroll-border { display: none; }
+
 /* MANIFEST PROGRESS BAR: 3px, full width, only while a download is active */
 
 	.manifest-bar
@@ -1087,10 +1047,10 @@
 		position: fixed;
 		left: 15.5rem;
 		bottom: 3rem;
-		width: 26rem;
+		width: 31rem;
 		padding: 0.8rem;
 		gap: 0.5rem;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(6, 1fr); /* 12 animations: 2 even rows */
 		background-color: var(--grad1);
 		border-radius: 12px;
 		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
@@ -1128,7 +1088,7 @@
 		width: 100%;
 		aspect-ratio: 3 / 2;
 		border-radius: 6px;
-		background: radial-gradient(circle at 50% 15%, var(--grad0) 0%, var(--grad1) 100%); /* like the page background */
+		background: var(--gradient); /* like the page background */
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
 	}
 
@@ -1150,6 +1110,7 @@
 			left: 0.5rem;
 			right: 0.5rem;
 			width: auto;
+			grid-template-columns: repeat(4, 1fr); /* 3 rows of 4 on small screens */
 		}
 
 		.settingsThemes
@@ -1353,6 +1314,30 @@
 		background: rgba(255, 255, 255, 0.7);
 		border-radius: 1px;
 		pointer-events: none;
+	}
+
+/* SETTINGS > SETTINGS PANEL (compact mode, disable animations, clear cache) */
+
+	.settingsGeneral
+	{
+		display: none;
+		position: fixed;
+		left: 15.5rem;
+		bottom: 3rem;
+		flex-direction: column;
+		gap: 0.2rem;
+		padding: 0.6rem;
+		background-color: var(--grad1);
+		border-radius: 12px;
+		border: solid rgba(255, 255, 255, 0.08) 2px;
+		z-index: 101;
+	}
+
+	.settingsGeneral.open { display: flex; }
+
+	@media (max-width: 899px)
+	{
+		.settingsGeneral { left: 0.5rem; }
 	}
 
 /* THEMES PANEL: compact grid */
@@ -1867,4 +1852,285 @@
 	{
 		margin-top: 0.35rem;
 		color: var(--godroll);
+	}
+
+/* PLAYER HEADER v3: bigger avatar (same height as both names); update banner at
+   the top LEFT corner of the player frame (ui.js sets left/top), sticks to the top */
+
+	.playerHeader img.playerAvatar
+	{
+		width: 44px;
+		height: 44px;
+	}
+
+	#viewMain .playerUpdated
+	{
+		right: auto;
+		border: 1px solid var(--grad0);
+		border-top: none;
+		border-left: none;
+		border-radius: 10px 0 8px 0; /* top left = radius of the player frame */
+	}
+
+	#viewMain .playerUpdated.stuck
+	{
+		border-radius: 0 0 8px 0;
+	}
+
+/*********************************************************************************/
+/* INVENTORY LAYOUT v4: slot rows x columns (classes or characters)              */
+/* Wide: grid with a vertical slot label, rows aligned across the columns.       */
+/* Narrow (player frame < 700px): one block per column, each cell with a label.  */
+/*********************************************************************************/
+
+	.playerMain
+	{
+		container-type: inline-size;
+		container-name: player;
+		--tile-gap: 3px;
+	}
+
+	.inv-section
+	{
+		padding: 0 0.6rem 0.8rem;
+	}
+
+	.inv-section + .inv-section
+	{
+		border-top: 1px solid rgba(255, 255, 255, 0.08);
+	}
+
+	.inv-section .heading
+	{
+		gap: 0.6rem;
+	}
+
+	/* counts: collected/total or number of items */
+	.grp-count
+	{
+		margin-left: 0.45em;
+		font-size: 0.72em;
+		font-weight: 300;
+		color: rgba(255, 255, 255, 0.55);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.grp-count.full
+	{
+		color: var(--exotic);
+	}
+
+	.heading .grp-count
+	{
+		font-size: 0.55em;
+		margin-left: 0;
+	}
+
+	/* tiles: dense wrap, no extra margins */
+	.sg-tiles
+	{
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		gap: var(--tile-gap);
+		font-size: 0;
+		min-height: var(--iconSize);
+	}
+
+	.sg-tiles .itemIconContainer
+	{
+		margin: 0;
+	}
+
+	/* thin line between the equipped item and the inventory */
+	.sg-divider
+	{
+		width: 1px;
+		align-self: stretch;
+		margin: 2px 3px;
+		background: rgba(255, 255, 255, 0.25);
+	}
+
+	/* full-width slot rows (weapons) */
+	.sr-row
+	{
+		padding: 0.25rem 0 0.45rem;
+	}
+
+	.sr-label,
+	.sg-cell-label
+	{
+		font-size: calc(0.82rem * var(--sizeMultiplier));
+		font-weight: 400;
+		color: rgba(255, 255, 255, 0.85);
+		line-height: 1.8;
+	}
+
+	/* the grid */
+	.slot-grid
+	{
+		display: grid;
+		grid-template-columns: 1.5rem repeat(var(--cols), minmax(0, 1fr));
+		column-gap: 0.5rem;
+		row-gap: 0;
+		margin-top: 0.2rem;
+	}
+
+	.sg-head
+	{
+		min-width: 0;
+		padding-bottom: 0.35rem;
+	}
+
+	.sg-head-title
+	{
+		text-align: center;
+		font-size: calc(1rem * var(--sizeMultiplier));
+		font-weight: 400;
+		line-height: 2;
+	}
+
+	.sg-label
+	{
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-top: 1px solid rgba(255, 255, 255, 0.07);
+	}
+
+	.sg-label span
+	{
+		writing-mode: vertical-rl;
+		transform: rotate(180deg);
+		font-size: 0.7rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: rgba(255, 255, 255, 0.55);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		max-height: 100%;
+	}
+
+	.sg-cell
+	{
+		min-width: 0;
+		padding: 0.35rem 0.3rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.07);
+	}
+
+	.sg-cell.odd,
+	.sg-label:nth-of-type(odd)
+	{
+		background: rgba(255, 255, 255, 0.025);
+	}
+
+	/* the cell label is only needed in the narrow layout (the count stays visible) */
+	.sg-cell-label
+	{
+		display: none;
+	}
+
+	/* character heads: emblem fills the column */
+	.char-section .charEmblemImg,
+	.char-section .charEmblemImg img,
+	.char-section .charStats
+	{
+		width: 100%;
+	}
+
+	.char-section
+	{
+		padding-top: 0.6rem;
+	}
+
+	/* narrow: one block per column; cells show their own label */
+	@container player (max-width: 700px)
+	{
+		.slot-grid
+		{
+			display: flex;
+			flex-direction: column;
+		}
+
+		.sg-corner,
+		.sg-label
+		{
+			display: none;
+		}
+
+		.sg-head,
+		.sg-cell
+		{
+			order: var(--o);
+		}
+
+		.sg-head
+		{
+			margin-top: 0.8rem;
+		}
+
+		.sg-head-title
+		{
+			text-align: left;
+			border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+		}
+
+		.sg-cell-label
+		{
+			display: block;
+		}
+
+		.sg-cell.odd
+		{
+			background: none;
+		}
+
+		.char-section .charEmblemImg,
+		.char-section .charEmblemImg img,
+		.char-section .charStats
+		{
+			max-width: 420px;
+		}
+	}
+
+	/* weapon slot rows: side by side when the frame is wide enough (about 9 tiles each) */
+	.slot-rows
+	{
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, calc((var(--iconSize) + var(--tile-gap)) * 9)), 1fr)); /* min(): narrow frames (fireteam grid) get one column */
+		column-gap: 1rem;
+	}
+
+/* TEXT SELECTION: interface text (headlines, labels, menus, counts) cannot be
+   selected; the browser search (Ctrl+F) still finds it. Account names, inputs and
+   the item details stay selectable, so you can copy them. */
+
+	html
+	{
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.playerName,
+	.playerHeaderSub,
+	.player-item .player-name,
+	input,
+	textarea,
+	.item-popup-body,
+	.item-popup-name
+	{
+		-webkit-user-select: text;
+		user-select: text;
+	}
+
+/* Easter eggs (double-click the Matrix or Hive option): the label shows the mode */
+.anim-opt[data-anim="matrix"].alt span, .anim-opt[data-anim="hive"].alt span { color: #00ff41 !important; }
+
+	.settingsGeneral .settingsSubMenuBtns
+	{
+		width: 14rem;
+		height: 3rem;
+		padding: 0 0.6rem;
+		gap: 0.5rem;
 	}

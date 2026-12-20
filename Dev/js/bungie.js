@@ -6,7 +6,8 @@ import { API_ROOT } from './config.js';
 
 // The API key comes from api.js (classic script, global "akey").
 // eslint-disable-next-line no-undef
-export const API_KEY = typeof akey !== 'undefined' ? akey : '';
+export const API_KEY = typeof akey !== 'undefined' && akey !== 'YOUR_BUNGIE_API_KEY' ? akey : '';
+if (!API_KEY) console.error('No Bungie API key: copy Dev/api.example.js to Dev/api.js and put your key there.');
 
 export class BungieError extends Error {
 	constructor(message, { status = '', code = 0, httpStatus = 0 } = {}) {
@@ -110,6 +111,14 @@ export const api = {
 
 	profile: (membershipType, membershipId, components) =>
 		request(`/Destiny2/${membershipType}/Profile/${membershipId}/?components=${components.join(',')}`),
+
+	// Activity stats of one character (completions per activity hash).
+	aggregateActivityStats: (membershipType, membershipId, characterId) =>
+		request(`/Destiny2/${membershipType}/Account/${membershipId}/Character/${characterId}/Stats/AggregateActivityStats/`),
+
+	// Historical stats of all characters (character 0) for these activity modes.
+	historicalStats: (membershipType, membershipId, modes) =>
+		request(`/Destiny2/${membershipType}/Account/${membershipId}/Character/0/Stats/?modes=${modes.join(',')}&groups=1`),
 
 	searchByPrefix: (prefix, page = 0) =>
 		request(`/User/Search/GlobalName/${page}/`, { method: 'POST', body: { displayNamePrefix: prefix } }),
