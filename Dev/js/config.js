@@ -13,7 +13,7 @@ export const APP_VERSION = '3.0.0';
 // Model version of a stored player. Change it when the player model changes.
 export const PLAYER_MODEL_VERSION = 3; // 3: item stats and all socket plugs
 // Model version of the slim definitions. Change it when manifest-worker.js changes.
-export const DEFS_MODEL_VERSION = 5; // 5: stat groups, socket categories, all plugs, flavor text, hidden plugs
+export const DEFS_MODEL_VERSION = 7; // 6: + plug types, perk effects, stat bonuses
 
 // Inventory buckets in display order: weapons, then armor.
 export const BUCKETS = [
@@ -99,11 +99,15 @@ export const THEMES = {
 };
 export const DEFAULT_THEME = 'purple';
 
+// Community god rolls: DIM wishlist "voltron" (MIT licence, https://github.com/48klocs/dim-wish-list-sources)
+export const WISHLIST_URL = 'https://raw.githubusercontent.com/48klocs/dim-wish-list-sources/refs/heads/master/voltron.txt';
+
 export const DEFAULT_SETTINGS = {
 	lang: 'en',
 	theme: DEFAULT_THEME,
 	sizeMultiplier: 1,
 	animation: 'none',
 	noAnimations: false,
+	showGodRoll: true,  // blue god-roll stats in the item popup
 	currentPlayer: null
 };

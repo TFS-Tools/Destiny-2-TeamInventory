@@ -13,11 +13,20 @@ const EMPTY_PLUG_HASHES = new Set([1980618587, 2121121504]); // Empty Mod Socket
 // Socket categories with mods or cosmetics: their initial plug is an "empty" or "default" plug.
 const MOD_AND_COSMETIC_CATS = new Set([590099826, 2685412949, 1926152773, 2048875504, 3583996951]);
 // Plug categories that the item details do not show (trackers, empty crafting sockets, armor upgrade).
-const HIDDEN_PLUG_PREFIXES = ['v400.plugs.weapons.masterworks.trackers', 'crafting.plugs.weapons.mods.', 'v460.plugs.armor.masterworks'];
+const HIDDEN_PLUG_PREFIXES = [
+	'v400.plugs.weapons.masterworks.trackers', // kill trackers
+	'crafting.plugs.weapons.mods.',            // empty crafting sockets (enhance, level boost)
+	'v460.plugs.armor.masterworks',            // "Upgrade Armor"
+	'weapon_tiering.plugs.mods.enhancers'      // "Gear Tier Upgrade"
+];
 
-function isHiddenPlug(def, initialPlugs) {
+function isHiddenPlug(def, initialPlugs, emptyIcons) {
 	const pc = def.plug.plugCategoryIdentifier || '';
+	const name = (def.displayProperties && def.displayProperties.name) || '';
 	if (EMPTY_PLUG_HASHES.has(def.hash) || def.plug.isDummyPlug === true) return true;
+	if (pc === 'deprecated' || name.startsWith('~')) return true; // old or internal plugs
+	// The many "Empty Mod Socket" plugs (one per slot and season) share one icon.
+	if (pc.startsWith('enhancements.') && emptyIcons.has(def.displayProperties.icon)) return true;
 	if (/(^|[._])empty([._]|$)/.test(pc)) return true;
 	if (HIDDEN_PLUG_PREFIXES.some(prefix => pc.startsWith(prefix))) return true;
 	// Initial plug of a mod or cosmetic socket: "Empty Mod Socket", "Default Shader" and so on.
@@ -85,6 +94,8 @@ function buildDefinitions(tables, C) {
 	const nodes = tables.DestinyPresentationNodeDefinition || {};
 	const statGroups = tables.DestinyStatGroupDefinition || {};
 	const socketCategories = tables.DestinySocketCategoryDefinition || {};
+	const sandboxPerks = tables.DestinySandboxPerkDefinition || {};
+	const usedPlugStats = new Set();
 
 	const bucketSet = new Set(C.BUCKETS);
 	const weaponBuckets = new Set(C.WEAPON_BUCKETS);
@@ -133,6 +144,7 @@ function buildDefinitions(tables, C) {
 	const usedStatGroups = new Set();
 	const usedSocketCats = new Set();
 	const initialPlugs = new Set();
+	const emptyIcons = new Set();
 	for (const def of Object.values(items)) {
 		const sockets = def.sockets;
 		if (!sockets || !sockets.socketCategories || !bucketSet.has(def.inventory && def.inventory.bucketTypeHash)) continue;
@@ -143,6 +155,11 @@ function buildDefinitions(tables, C) {
 				if (entry && entry.singleInitialItemHash) initialPlugs.add(entry.singleInitialItemHash);
 			}
 		}
+	}
+	for (const hash of [...EMPTY_PLUG_HASHES, ...initialPlugs]) {
+		const plug = items[hash];
+		const pc = plug && plug.plug && plug.plug.plugCategoryIdentifier;
+		if (pc && pc.startsWith('enhancements.') && plug.displayProperties.icon) emptyIcons.add(plug.displayProperties.icon);
 	}
 	for (const def of Object.values(items)) {
 		if (def.redacted || def.blacklisted) continue;
@@ -191,9 +208,22 @@ function buildDefinitions(tables, C) {
 			i: dp.icon || '',
 			d: trimText(dp.description, kind ? 240 : 200),
 			k: kind,
-			e: isHiddenPlug(def, initialPlugs) ? 1 : 0
+			e: isHiddenPlug(def, initialPlugs, emptyIcons) ? 1 : 0
 		};
-		if (!plug.d && def.itemTypeDisplayName) plug.y = def.itemTypeDisplayName; // e.g. "Shader"
+		if (!plug.e) {
+			if (def.itemTypeDisplayName) plug.y = def.itemTypeDisplayName; // e.g. "Barrel", "Shader"
+			// The effect of mods and many perks is in their sandbox perks, not in the plug text.
+			const effects = [];
+			for (const perk of def.perks || []) {
+				if (perk.perkVisibility !== 0) continue; // 0 = visible
+				const text = sandboxPerks[perk.perkHash] && sandboxPerks[perk.perkHash].displayProperties.description;
+				if (text && text !== dp.description && !effects.includes(text)) effects.push(text);
+			}
+			if (effects.length) plug.x = trimText(effects.join('\n'), 360);
+			// Stat bonuses, e.g. +10 Stability (only the ones that are always active)
+			const bonus = (def.investmentStats || []).filter(s => s.value && !s.isConditionallyActive).map(s => [s.statTypeHash, s.value]);
+			if (bonus.length) { plug.s = bonus; for (const [h] of bonus) usedPlugStats.add(h); }
+		}
 		out.plugs[def.hash] = plug;
 	}
 
@@ -207,6 +237,14 @@ function buildDefinitions(tables, C) {
 			if (def && !out.stats[s.statHash] && def.displayProperties.name) {
 				out.stats[s.statHash] = { n: def.displayProperties.name, d: trimText(def.displayProperties.description), i: def.displayProperties.icon || '' };
 			}
+		}
+	}
+
+	/* Names of the stats that plugs change */
+	for (const hash of usedPlugStats) {
+		const def = stats[hash];
+		if (def && !out.stats[hash] && def.displayProperties.name) {
+			out.stats[hash] = { n: def.displayProperties.name, d: trimText(def.displayProperties.description), i: def.displayProperties.icon || '' };
 		}
 	}
 

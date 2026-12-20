@@ -26,7 +26,11 @@ server code. All data stays in your browser.
 - **Characters**: power level, the six character stats, equipment and inventory with
   perks, mods and masterwork.
 - **Vault**: sorted by weapon slot and armor type.
-- **Item details**: click an item for perks, stats and catalyst state.
+- **Item details**: click an item for all stats, perks, mods and the flavor text.
+  Tooltips show the details of each perk and mod.
+- **God rolls**: for weapons, blue bars show the stats of the community god roll
+  (DIM wishlist "voltron"); recommended perks have a blue thumb. An eye icon
+  turns this on or off.
 - **Fireteam view**: log in with Bungie.net to see the inventories of all members of
   your current fireteam. It refreshes every 60 seconds.
 - **13 languages** for game data (all Bungie languages), 12 for the interface.
@@ -150,7 +154,9 @@ Destiny-2-TeamInventory/
 
 - The app stores all data in the **IndexedDB** of your browser: settings, players,
   game data and the login token. It uses no cookies and no localStorage.
-- The app sends requests only to Bungie.net. There is no tracking and no analytics.
+- The app sends requests only to Bungie.net and, for the god-roll wishlist, to
+  `raw.githubusercontent.com` (every 3 days, no personal data). There is no
+  tracking and no analytics.
 - The login token is valid for one hour. "Logout" or "Clear cache" deletes it.
 
 ---
@@ -175,6 +181,7 @@ Report bugs at <https://github.com/TFS-Tools/Destiny-2-TeamInventory/issues>.
 - Inspiration: DIM, D2Checklist and DestinyTracker (not affiliated)
 - Icons: [Boxicons](https://boxicons.com), flags: [flag-icons](https://flagicons.lipis.dev)
 - Game data and images: [Bungie.net API](https://github.com/Bungie-net/api)
+- God rolls: [DIM wishlist "voltron"](https://github.com/48klocs/dim-wish-list-sources) by 48klocs and contributors (MIT)
 
 This project is not affiliated with Bungie. Destiny is a registered trademark of
 Bungie, Inc.

@@ -11,6 +11,7 @@ import { notify } from './notify.js';
 import { initAuth } from './auth.js';
 import { checkDefinitions } from './manifest.js';
 import { initGestures } from './fireteam.js';
+import { initWishlist } from './wishlist.js';
 import {
 	initUI, applyLanguageUI, applyTheme, applyIconSize, applyAnimation, applyNoAnimations, startDefinitionsUpdate,
 	renderPlayerList, renderCurrent, showPlayer, refreshPlayer
@@ -111,6 +112,7 @@ async function start() {
 			notify(t('cacheCleared'), 'success', 4000);
 		}
 		startDefinitionsUpdate(check, lang);
+		initWishlist(); // background, optional
 	} catch (error) {
 		// Only when Bungie.net is not available and no stored data exists
 		console.error('Start-up failed:', error);

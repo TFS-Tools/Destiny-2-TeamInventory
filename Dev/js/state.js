@@ -9,7 +9,8 @@ export const state = {
 	players: new Map(),               // membershipId -> player (insertion order = list order)
 	currentId: null,                  // membershipId of the player in the main view
 	settings: { ...DEFAULT_SETTINGS },
-	loading: new Set()                // membershipIds that load now
+	loading: new Set(),               // membershipIds that load now
+	wishlist: null                    // itemHash -> { perkHash: count } (community god rolls)
 };
 
 export function playerList() {

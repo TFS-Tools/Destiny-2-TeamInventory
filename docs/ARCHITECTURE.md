@@ -35,6 +35,8 @@ Only step 4 waits for the network. A first start shows the page at once with
 | `oauth-callback.js` | Runs on `oauthGetPost.html`: code → token, `postMessage` to the app |
 | `manifest.js` | Manifest version check and background update (cancelable job) |
 | `manifest-worker.js` | Web Worker: downloads the manifest tables, builds slim definitions |
+| `wishlist.js` | Loads the god-roll wishlist summary; refresh every 3 days |
+| `wishlist-worker.js` | Web Worker: streams the DIM wishlist (30 MB, 2.3 MB gzip), counts perks per weapon |
 | `player.js` | Loads a profile, builds the slim player model, collection and catalyst logic |
 | `render.js` | HTML for the player view, item tiles and the item popup |
 | `ui.js` | Events, sidebar, search, player list, settings, popups, manifest bar |
@@ -51,7 +53,7 @@ Only step 4 waits for the network. A first start shows the page at once with
 | Store | Key | Content |
 |---|---|---|
 | `settings` | `key` | lang, theme, sizeMultiplier, animation, noAnimations, currentPlayer |
-| `meta` | `key` | oauthState, oauthResult (redirect login), cleared (message flag) |
+| `meta` | `key` | oauthState, oauthResult (redirect login), cleared (message flag), wishlist (`{ fetchedAt, rolls, items: { itemHash: { perkHash: count } } }`, about 400 KB) |
 | `defs` | `'current'` | Slim definitions `{ version, lang, items, exoticWeapons, exoticArmor, ... }` |
 | `players` | `membershipId` | Slim player model (see below) |
 | `oauth` | `'token'` | `{ access_token, membership_id, expires_at }` |
@@ -64,7 +66,8 @@ are moved and removed at start.
 The worker reads `DestinyInventoryItemDefinition` and other tables (about 200 MB)
 and keeps only what the views need: names, icons, buckets, tier, flavor text,
 stat groups (order and maximum of each stat), socket categories, plugs (perks,
-mods, cosmetics; empty and default plugs get the flag `e`), collectible and
+mods, cosmetics with type, perk effect and stat bonuses; empty, default and
+upgrade plugs get the flag `e`), collectible and
 catalyst record hashes. The result is a few MB and loads fast
 from IndexedDB. `DEFS_MODEL_VERSION` in `config.js` forces a rebuild when the
 worker changes.
@@ -98,6 +101,7 @@ checks 2 and 3 cover them.
 | `GET /Destiny2/{type}/Profile/{id}/?components=…` | Profile: 100, 102, 200, 201, 205, 300, 304 (item stats), 305, 800, 900 |
 | `GET …/Profile/{id}/?components=1000` | Fireteam (transitory data, login needed) |
 | `POST /App/OAuth/Token/` | OAuth code → token (public client) |
+| `raw.githubusercontent.com/48klocs/dim-wish-list-sources/…/voltron.txt` | God-roll wishlist (not Bungie) |
 
 Requests send no `Content-Type` header: the body goes as `text/plain`, which is
 CORS-safe; Bungie reads it as JSON.
@@ -105,14 +109,16 @@ CORS-safe; Bungie reads it as JSON.
 ## 5. Security
 
 - Content-Security-Policy in `Dev/_headers`: scripts only from the own origin,
-  connections only to the own origin and `www.bungie.net`, no inline scripts.
+  connections only to the own origin, `www.bungie.net` and `raw.githubusercontent.com`
+  (wishlist), no inline scripts.
 - The OAuth result is accepted only from the own origin and with the matching
   random `state`.
 - All text from the API goes through `esc()` before it goes into HTML.
 
 ## 6. Styles
 
-- `css/style.css` imports the base files (`conf.css` has the colours and themes).
+- `css/style.css` imports the base files (`conf.css` has the colours and themes;
+  each theme has the colours A (light), M (middle) and B (dark)).
 - `css/app.css` has the styles of the 3.0 rebuild; later rules there win.
 - `html.no-anim` (Disable Animations) stops all animations and transitions and
   makes all backgrounds solid.

@@ -18,6 +18,9 @@ Full rebuild of the app as static ES modules, with the layout and functions of 2
 - Catalyst progress ring around exotic weapons (gold when complete).
 - Full item details: all stats with bars (value of maximum, like in the game),
   intrinsic trait, perks, mods, masterwork, catalyst, cosmetics and flavor text.
+- Tooltips for perks, traits, mods and stats: description, effect and stat bonuses.
+- God-roll overlay for weapons from the DIM wishlist "voltron": blue stat values,
+  marks on recommended perks, eye icon to show or hide (saved).
 - Message balloons at the bottom left, with more messages (offline, new game data,
   search failed, player already in the list, data deleted).
 - 12 interface languages for all new texts; 13 game data languages.
@@ -31,7 +34,11 @@ Full rebuild of the app as static ES modules, with the layout and functions of 2
 - Player header: Bungie name first, platform name centred below; the update status
   is a small banner in the top right corner and updates itself.
 - Character stats: icon row with the values below.
-- Settings menu: new order and icons; compact themes panel; dimmer colour themes.
+- Settings menu: new order and icons; compact themes panel.
+- Colour themes: new gradients, one colour family each (light, middle, dark); the
+  red tint in all themes is removed.
+- X icon instead of the Twitter icon in the about section.
+- Smaller element icons on item tiles.
 - All data in IndexedDB (no localStorage, no cookies).
 - Sharp logo images; new logo animation on the loading screen.
 

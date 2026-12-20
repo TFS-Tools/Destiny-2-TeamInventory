@@ -15,7 +15,8 @@ const TABLES = [
 	'DestinyRecordDefinition',
 	'DestinyPresentationNodeDefinition',
 	'DestinyStatGroupDefinition',
-	'DestinySocketCategoryDefinition'
+	'DestinySocketCategoryDefinition',
+	'DestinySandboxPerkDefinition'
 ];
 
 const WORKER_CONSTANTS = {

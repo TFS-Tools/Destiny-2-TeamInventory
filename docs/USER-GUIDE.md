@@ -29,8 +29,23 @@ Click an item for its details. The popup shows, from top to bottom:
    maximum). Numbers only for stats like Rounds Per Minute or Magazine. Armor shows
    the total of the six stats.
 3. **Sockets** by group: intrinsic trait, perks, mods (also masterwork and
-   catalyst) and cosmetics (shader, ornament). Empty sockets and defaults are not
-   shown.
+   catalyst) and cosmetics (shader, ornament). Empty sockets, defaults and upgrade
+   entries are not shown.
+   Hold the mouse over a perk, trait, mod or stat to see its details as a tooltip:
+   description, effect and stat bonuses (for example +10 Handling). On a phone,
+   tap the row.
+
+**God roll (weapons only):** the app uses the community wishlist "voltron" (the
+same list as DIM). For each perk column, it takes the perk that the most
+recommended rolls use.
+- Blue bar part or blue number: the stat value with the god roll. A blue line
+  means that the god roll has a lower value than your roll.
+- Blue thumb: this perk of your weapon is in a recommended roll.
+- Eye icon (top right of the stats): show or hide all blue parts. Hold the mouse
+  over it to see the god-roll perks.
+- The wishlist has no armor, so armor has no god roll.
+
+The popup only shows data. You cannot change items with this app.
 4. **Flavor text** (black panel at the bottom).
 
 An exotic in the collection shows the details of your own copy, if you have one on

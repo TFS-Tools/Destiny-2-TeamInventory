@@ -50,6 +50,7 @@ export function initUI() {
 
 	buildLanguageOptions();
 	document.getElementById('appVersion').textContent = C.APP_VERSION;
+	initTips();
 
 	document.addEventListener('click', onClick);
 	document.addEventListener('keydown', onKeyDown);
@@ -134,7 +135,8 @@ const actions = {
 	'open-fireteam': () => { closePanels(); fireteam.open(); },
 	'close-fireteam': () => fireteam.close(),
 	'refresh-fireteam': () => fireteam.refresh(),
-	'close-popup': () => hidePopup()
+	'close-popup': () => hidePopup(),
+	'toggle-godroll': () => toggleGodRoll()
 };
 
 function onClick(event) {
@@ -580,7 +582,10 @@ function showPopup(tile) {
 		if (!def) return;
 		info = { kind: 'item', def, item: findItem(player, tile.dataset.iid) };
 	}
+	hideTip();
+	info.wishlist = state.wishlist;
 	el.popup.innerHTML = renderItemPopup(info, state.defs);
+	applyGodRollState();
 	el.popup.hidden = false;
 
 	// Position next to the tile, inside the window.
@@ -596,7 +601,80 @@ function showPopup(tile) {
 }
 
 function hidePopup() {
+	hideTip();
 	if (el.popup && !el.popup.hidden) el.popup.hidden = true;
+}
+
+/* God-roll stats on or off (eye icon in the stats panel) */
+
+function applyGodRollState() {
+	const show = state.settings.showGodRoll !== false;
+	el.popup.classList.toggle('gr-off', !show);
+	const eye = el.popup.querySelector('.gr-eye');
+	if (eye) { eye.classList.toggle('bx-show', show); eye.classList.toggle('bx-hide', !show); }
+}
+
+async function toggleGodRoll() {
+	state.settings.showGodRoll = state.settings.showGodRoll === false;
+	applyGodRollState();
+	await db.setSetting('showGodRoll', state.settings.showGodRoll);
+}
+
+/* Tooltip for perks, traits, mods and stats in the item popup (hover, focus or tap) */
+
+let tipEl = null;
+let tipRow = null;
+
+function showTip(row) {
+	const content = row.querySelector('.tip-content');
+	if (!content) return;
+	if (!tipEl) {
+		tipEl = document.createElement('div');
+		tipEl.className = 'item-tip';
+		tipEl.setAttribute('role', 'tooltip');
+		document.body.appendChild(tipEl);
+	}
+	tipRow = row;
+	tipEl.innerHTML = content.innerHTML;
+	tipEl.hidden = false;
+	// Beside the popup (right, else left); on small screens below or above the row.
+	const popup = el.popup.getBoundingClientRect();
+	const rowRect = row.getBoundingClientRect();
+	const tip = tipEl.getBoundingClientRect();
+	let left = popup.right + 8;
+	let top = rowRect.top;
+	if (left + tip.width > window.innerWidth - 8) left = popup.left - tip.width - 8;
+	if (left < 8) {
+		left = Math.max(8, Math.min(rowRect.left, window.innerWidth - tip.width - 8));
+		top = rowRect.bottom + 4;
+		if (top + tip.height > window.innerHeight - 8) top = rowRect.top - tip.height - 4;
+	}
+	top = Math.max(8, Math.min(top, window.innerHeight - tip.height - 8));
+	tipEl.style.left = left + 'px';
+	tipEl.style.top = top + 'px';
+}
+
+function hideTip() {
+	tipRow = null;
+	if (tipEl) tipEl.hidden = true;
+}
+
+function initTips() {
+	const rowOf = target => target.closest?.('#itemPopup .has-tip');
+	el.popup.addEventListener('mouseover', (event) => {
+		const row = rowOf(event.target);
+		if (row && row !== tipRow) showTip(row);
+		else if (!row) hideTip();
+	});
+	el.popup.addEventListener('mouseleave', hideTip);
+	el.popup.addEventListener('focusin', (event) => { const row = rowOf(event.target); if (row) showTip(row); });
+	// Touch: tap a row to show or hide its tooltip
+	el.popup.addEventListener('click', (event) => {
+		const row = rowOf(event.target);
+		if (!row) return;
+		if (row === tipRow && event.pointerType !== 'mouse') hideTip(); else showTip(row);
+	});
+	el.popup.addEventListener('scroll', hideTip, true);
 }
 
 /*********************************************************************************/
@@ -728,6 +806,7 @@ export function applyTheme(name) {
 	const css = C.THEMES[theme].css;
 	document.documentElement.style.setProperty('--grad0', rootStyle.getPropertyValue(`--theme${css}A`).trim());
 	document.documentElement.style.setProperty('--grad1', rootStyle.getPropertyValue(`--theme${css}B`).trim());
+	document.documentElement.style.setProperty('--gradM', rootStyle.getPropertyValue(`--theme${css}M`).trim());
 	document.documentElement.style.setProperty('--theme-inverse', C.THEMES[theme].inverse || '#ffb000');
 	el.themes.querySelectorAll('.theme-opt').forEach(node => node.classList.toggle('act', node.dataset.theme === theme));
 	return theme;

@@ -1645,3 +1645,226 @@
 
 	html.no-anim .item-popup-stats   { background: #1a1a22 !important; }
 	html.no-anim .item-popup-section { background: #121219 !important; }
+
+/* ITEM POPUP v3: compact plug rows, details as tooltip */
+
+	.item-popup-row.plug
+	{
+		align-items: center;
+		border-radius: 4px;
+		margin: 0 -0.3rem;
+		padding: 0.2rem 0.3rem;
+		cursor: help;
+	}
+
+	.item-popup-row.has-tip:hover,
+	.item-popup-row.has-tip:focus-visible
+	{
+		background: rgba(255, 255, 255, 0.08);
+		outline: none;
+	}
+
+	.ips-row.has-tip
+	{
+		cursor: help;
+	}
+
+	.ips-row.has-tip:hover .ips-name
+	{
+		color: #fff;
+	}
+
+	.item-popup-plug-text
+	{
+		min-width: 0;
+		line-height: 1.2;
+	}
+
+	.item-popup-plug-type
+	{
+		display: block;
+		font-size: 0.7rem;
+		color: rgba(255, 255, 255, 0.45);
+	}
+
+	.item-tip
+	{
+		position: fixed;
+		z-index: 160;
+		width: 280px;
+		max-width: calc(100vw - 16px);
+		background: rgba(18, 18, 26, 0.98);
+		border: 1px solid rgba(255, 255, 255, 0.18);
+		border-radius: 8px;
+		box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+		padding: 0.5rem 0.65rem;
+		font-size: 0.78rem;
+		font-weight: 300;
+		pointer-events: none;
+	}
+
+	.item-tip[hidden]
+	{
+		display: none;
+	}
+
+	.item-tip .tip-name
+	{
+		font-size: 0.9rem;
+		font-weight: 500;
+		text-transform: uppercase;
+	}
+
+	.item-tip .tip-type
+	{
+		color: rgba(255, 255, 255, 0.5);
+		font-size: 0.72rem;
+		margin-bottom: 0.2rem;
+	}
+
+	.item-tip .tip-text
+	{
+		color: rgba(255, 255, 255, 0.8);
+		white-space: pre-line;
+		margin-top: 0.3rem;
+	}
+
+	.item-tip .tip-stats
+	{
+		margin-top: 0.4rem;
+		padding-top: 0.3rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.1);
+	}
+
+	.item-tip .tip-stat span
+	{
+		display: inline-block;
+		min-width: 2.4em;
+		font-weight: 500;
+	}
+
+	.item-tip .tip-stat.up span   { color: #6fd36f; }
+	.item-tip .tip-stat.down span { color: #ff6b6b; }
+
+	html.no-anim .item-tip { background: #12121a !important; }
+
+/* ELEMENT ICONS on item tiles: a little smaller, same height as the power number */
+
+	.itemIconContainerLvl img.itemIconContainerEnergy
+	{
+		width: calc(0.55rem * var(--sizeMultiplier));
+		height: calc(0.55rem * var(--sizeMultiplier));
+		padding: 0.5px;
+		margin: 0 1px 1px 0;
+		box-sizing: content-box;
+	}
+
+/* GOD ROLL (community wishlist): blue overlay, eye toggle, recommended perks */
+
+	:root
+	{
+		--godroll: #4aa8ff;
+	}
+
+	.item-popup-stats
+	{
+		position: relative;
+	}
+
+	.ips-head
+	{
+		display: flex;
+		justify-content: flex-end;
+		align-items: center;
+		gap: 0.35rem;
+		margin: -0.15rem 0 0.1rem;
+		font-size: 0.68rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--godroll);
+	}
+
+	.gr-eye
+	{
+		font-size: 1rem;
+		color: var(--godroll);
+		cursor: pointer;
+		opacity: 0.85;
+	}
+
+	.gr-eye:hover
+	{
+		opacity: 1;
+	}
+
+	.item-popup.gr-off .gr-eye
+	{
+		color: rgba(255, 255, 255, 0.45);
+	}
+
+	/* everything of the god roll except the eye icon hides with the toggle */
+	.item-popup.gr-off .gr-only
+	{
+		display: none !important;
+	}
+
+	.ips-bar
+	{
+		position: relative;
+	}
+
+	.ips-bar .ips-god-bar
+	{
+		position: absolute;
+		top: 0;
+		height: 100%;
+		background: var(--godroll);
+	}
+
+	.ips-bar .ips-god-mark
+	{
+		position: absolute;
+		top: -1px;
+		width: 2px;
+		height: calc(100% + 2px);
+		margin-left: -1px;
+		background: var(--godroll);
+	}
+
+	.ips-row
+	{
+		grid-template-columns: 9.5em 1fr 4.2em;
+	}
+
+	.ips-god-value
+	{
+		color: var(--godroll);
+		font-size: 0.72rem;
+		margin-left: 0.15rem;
+	}
+
+	.gr-mark
+	{
+		margin-left: auto;
+		color: var(--godroll);
+		font-size: 0.85rem;
+		flex: none;
+	}
+
+	.item-tip .tip-content span,
+	.item-tip > span
+	{
+		display: block;
+	}
+
+	.item-tip .tip-godroll
+	{
+		color: var(--godroll);
+		font-weight: 400;
+	}
+
+	.item-tip .tip-wish
+	{
+		margin-top: 0.35rem;
+		color: var(--godroll);
+	}

@@ -18,34 +18,29 @@ DIM orange and blue, accent colors */
 	--orange2: #00cc68;
 	--blue: #68a0b7;
 	--red: #ff3232; /* For warnings/errors */
-	/* --grad0:hsl(240, 20%, 28%);
-	--grad1:hsl(240, 27%, 12%); */
-	--grad0:#2e2e43;
-	--grad1:#141421;
-	--grad2:linear-gradient(90deg, rgba(100,10,10,0.2) 0%, rgba(57,57,86,0) 90%);
+	/* Current theme: app.js / ui.js set grad0 (light), gradM (middle) and grad1 (dark) */
+	--grad0:#4b3f7a;
+	--gradM:#221c3d;
+	--grad1:#0b0914;
+	/* Side panels: a soft tint of the theme colour (before: a fixed red tint for all themes) */
+	--grad2:linear-gradient(90deg, color-mix(in srgb, var(--grad0) 28%, transparent) 0%, transparent 90%);
 	--gradient: radial-gradient(
 	  circle at 50% 70px,
 	  var(--grad0) 0%,
+	  var(--gradM) 45%,
 	  var(--grad1) 100%
 	);
-	
-	/* Themes */
-	--themeRedA: #741b17; /* was #9a1e18 */
-	--themeRedB: #070411; /* was #080414 */
-	--themeBlueA: #144a80; /* was #115ca7 */
-	--themeBlueB: #2d1a40; /* was #331b4b */
-	--themeGreenA: #597620; /* was #709922 */
-	--themeGreenB: #041203; /* was #041603 */
-	--themeYellowA: #c4ac55; /* was #FBDA61 */
-	--themeYellowB: #383012; /* was #423712 */
-	--themeOrangeA: #a56725; /* was #d78125 */
-	--themeOrangeB: #2c230a; /* was #342809 */
-	--themePurpleA: #2e2e43; /* was #393956 */
-	--themePurpleB: #141421; /* was #161627 */
-	--themeBlackA: #6e6e6e; /* was #8a8a8a */
-	--themeBlackB: #000000; /* was #000000 */
-	--themeWhiteA: #c0c0c0; /* was #f0f0f0 */
-	--themeWhiteB: #666666; /* was #747474 */
+
+	/* Themes: one colour family each, light (A) - middle (M) - dark (B).
+	   All dark enough for white text. */
+	--themeRedA: #8c2a2a;     --themeRedM: #3d1214;     --themeRedB: #0e0506;
+	--themeBlueA: #2a5f9e;    --themeBlueM: #142a4a;    --themeBlueB: #060b16;
+	--themeGreenA: #4d7a2c;   --themeGreenM: #1f3512;   --themeGreenB: #070d04;
+	--themeYellowA: #b39236;  --themeYellowM: #4a3c14;  --themeYellowB: #121005;
+	--themeOrangeA: #b2652a;  --themeOrangeM: #4a2812;  --themeOrangeB: #120a05;
+	--themePurpleA: #4b3f7a;  --themePurpleM: #221c3d;  --themePurpleB: #0b0914;
+	--themeBlackA: #4a4a50;   --themeBlackM: #1c1c20;   --themeBlackB: #040405;
+	--themeWhiteA: #c9ccd2;   --themeWhiteM: #8a8e96;   --themeWhiteB: #4a4d54;
 
 	/* Elemental damage types */
 	--arc: #85c5ec;
