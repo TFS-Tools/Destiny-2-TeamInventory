@@ -12,7 +12,7 @@ import { initAuth } from './auth.js';
 import { checkDefinitions } from './manifest.js';
 import { initWishlist } from './wishlist.js';
 import {
-	initUI, applyLanguageUI, applyTheme, applyIconSize, applyAnimation, applyEasterEggs, applyNoAnimations, applyCompact, startDefinitionsUpdate,
+	initUI, applyLanguageUI, applyTheme, applyIconSize, applyAnimation, applyEasterEggs, applyNoAnimations, applyCompact, applySidebarSettings, startDefinitionsUpdate,
 	renderPlayerList, renderCurrent, showPlayer, refreshPlayer, rerenderAll
 } from './ui.js';
 
@@ -104,6 +104,7 @@ async function start() {
 
 		screen.setStep(3);
 		await loadStoredPlayers();
+		applySidebarSettings(); // the small stage needs the player list
 
 		screen.setStep(4);
 		screen.hide();

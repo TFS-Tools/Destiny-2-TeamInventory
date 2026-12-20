@@ -8,7 +8,7 @@ import { state, playerList, setDefs, whenDefs } from './state.js';
 import { t, setLanguage, applyTranslations } from './i18n.js';
 import { api } from './bungie.js';
 import { loadPlayer, isCollected, catalystProgress } from './player.js';
-import { renderPlayer, renderEmpty, renderItemPopup, esc, PLACEHOLDER, relativeTime } from './render.js';
+import { renderPlayer, renderEmpty, renderItemPopup, esc, imgUrl, PLACEHOLDER, relativeTime } from './render.js';
 import { checkDefinitions, updateDefinitions, cancelUpdate } from './manifest.js';
 import { notify } from './notify.js';
 import * as auth from './auth.js';
@@ -17,6 +17,7 @@ import * as nav from './nav.js';
 import * as people from './people.js';
 import * as share from './sharepopup.js';
 import * as itemSearch from './itemsearch.js';
+import { matchKnown, mergeKnown, splitName } from './knownplayers.js';
 import { renderScreen, rerenderCurrent, setMatrixGroup } from './screens.js';
 import { EFFECT_NAMES, ParticleField, setBackgroundEffect, setAnimationsEnabled, setEffectAlt } from './effects.js';
 
@@ -93,7 +94,7 @@ export function initUI() {
 		if (event.target.tagName === 'IMG') event.target.classList.add('loaded');
 	}, true);
 
-	el.searchInput.addEventListener('input', () => scheduleSearch(el.searchInput.value));
+	el.searchInput.addEventListener('input', () => { showKnown(el.searchInput.value); scheduleSearch(el.searchInput.value); });
 	el.searchInput.addEventListener('keydown', (event) => {
 		if (event.key === 'Enter') { clearTimeout(searchTimer); searchPlayer(el.searchInput.value); }
 		if (event.key === 'Escape') closeSearch();
@@ -130,9 +131,7 @@ export function initUI() {
 	window.addEventListener('offline', () => notify(t('offlineNow'), 'warning', 6000));
 	window.addEventListener('online', () => notify(t('onlineAgain'), 'success', 3000));
 
-	// On small screens the sidebar is an overlay: start with it closed
-	if (window.matchMedia('(max-width: 899px)').matches) el.sidebar.classList.remove('open');
-	updateSidebarState();
+	initSidebarResizer(); // saved width and stage: applySidebarSettings() (app.js, after the players load)
 }
 
 function buildLanguageOptions() {
@@ -146,13 +145,13 @@ function buildLanguageOptions() {
 /*********************************************************************************/
 
 const actions = {
-	'toggle-sidebar': () => toggleSidebar(),
+	'toggle-sidebar': () => cycleSidebar(),
 	'anchor': (target, event) => anchorClick(target, event),
 	'add-search': (target) => { closeSearch(true); addPlayer(target.dataset.id, Number(target.dataset.type) || -1); },
 	'show-player': (target) => {
 		nav.go('main');
 		showPlayer(target.dataset.pid);
-		if (window.matchMedia('(max-width: 899px)').matches) toggleSidebar(false);
+		if (isSmallScreen() && sidebarStage === 'full') setSidebarStage('hidden', false);
 	},
 	'remove-player': (target, event) => { event.stopPropagation(); removePlayer(target.dataset.pid); },
 	'refresh-player': (target, event) => { event.stopPropagation(); refreshPlayer(target.dataset.pid); },
@@ -277,18 +276,19 @@ async function removeFilter(name) {
 /* Screen changes (nav.js)                                                       */
 /*********************************************************************************/
 
-let sidebarBeforeBookmarkRow = null;
+let stageBeforeBookmarkRow = null;
 
 function onScreenChange(id, previous) {
 	hidePopup();
-	// Fireteam row: no sidebar. Bookmark row: the sidebar is closed, but the user can open it.
+	// Fireteam rows: no sidebar. Bookmark rows: the small sidebar (profile pictures);
+	// the user can open it fully. Back on the main view: the stage from before.
 	document.body.classList.toggle('fireteam-mode', nav.isFireteamRow(id));
 	if (nav.isBookmarkRow(id) && !nav.isBookmarkRow(previous)) {
-		sidebarBeforeBookmarkRow = el.sidebar.classList.contains('open');
-		toggleSidebar(false);
-	} else if (id === 'main' && sidebarBeforeBookmarkRow !== null) {
-		toggleSidebar(sidebarBeforeBookmarkRow);
-		sidebarBeforeBookmarkRow = null;
+		stageBeforeBookmarkRow = sidebarStage;
+		if (sidebarStage === 'full') setSidebarStage('mini', false);
+	} else if (id === 'main' && stageBeforeBookmarkRow !== null) {
+		setSidebarStage(stageBeforeBookmarkRow, false);
+		stageBeforeBookmarkRow = null;
 	}
 	if (nav.isFireteamRow(id)) fireteam.activate(); else fireteam.deactivate();
 	if (nav.isBookmarkRow(id)) people.loadSelf(); // only loads when older than 5 minutes
@@ -411,17 +411,84 @@ async function setAnimation(name) {
 /* Sidebar and anchors                                                           */
 /*********************************************************************************/
 
-function toggleSidebar(open) {
-	el.sidebar.classList.toggle('open', open);
-	updateSidebarState();
+/*
+ * Three stages: full (resizable), mini (profile pictures of the players and the
+ * gear; only with players in the list) and hidden (only the menu button).
+ * The menu button goes full -> mini -> hidden -> full.
+ */
+let sidebarStage = 'full';
+const SIDEBAR_MIN = 200; // px
+const SIDEBAR_MAX = 480;
+const isSmallScreen = () => window.matchMedia('(max-width: 899px)').matches;
+
+function setSidebarStage(next, save = true) {
+	if (next === 'mini' && !state.players.size) next = 'hidden';
+	sidebarStage = next;
+	el.sidebar.classList.toggle('open', next === 'full');
+	el.sidebar.classList.toggle('mini', next === 'mini');
+	el.main.classList.toggle('sidebar-open', next === 'full');
+	el.main.classList.toggle('sidebar-mini', next === 'mini');
+	el.sidebarBtn.classList.toggle('bx-menu-alt-right', next === 'full');
+	el.sidebarBtn.classList.toggle('bx-chevron-left', next === 'mini');
+	el.sidebarBtn.classList.toggle('bx-menu', next === 'hidden');
+	if (next === 'hidden') closePanels();
+	if (save) {
+		state.settings.sidebarStage = next;
+		db.setSetting('sidebarStage', next);
+	}
 }
 
-function updateSidebarState() {
-	const open = el.sidebar.classList.contains('open');
-	el.main.classList.toggle('sidebar-open', open);
-	el.sidebarBtn.classList.toggle('bx-menu', !open);
-	el.sidebarBtn.classList.toggle('bx-menu-alt-right', open);
-	if (!open) closePanels();
+/** Saved sidebar width and stage. On small screens the sidebar is an overlay: start with it closed. */
+export function applySidebarSettings() {
+	applySidebarWidth(state.settings.sidebarWidth);
+	setSidebarStage(isSmallScreen() ? 'hidden' : state.settings.sidebarStage || 'full', false);
+}
+
+function cycleSidebar() {
+	setSidebarStage({ full: 'mini', mini: 'hidden', hidden: 'full' }[sidebarStage]);
+}
+
+/** Width of the full sidebar in px (null = default width of conf.css). */
+function applySidebarWidth(px) {
+	const root = document.documentElement.style;
+	if (!Number.isFinite(px)) { root.removeProperty('--sidebar-width'); return null; }
+	const width = Math.round(Math.min(SIDEBAR_MAX, Math.max(SIDEBAR_MIN, px)));
+	root.setProperty('--sidebar-width', width + 'px');
+	return width;
+}
+
+/* Drag handle at the right edge of the full sidebar; double-click = default width. */
+function initSidebarResizer() {
+	const handle = el.sidebar.querySelector('.sidebar-resizer');
+	if (!handle) return;
+	let dragging = false;
+	let width = null;
+	handle.addEventListener('pointerdown', (event) => {
+		if (sidebarStage !== 'full' || event.button !== 0) return;
+		event.preventDefault();
+		dragging = true;
+		width = null;
+		document.body.classList.add('sidebar-resizing');
+		try { handle.setPointerCapture(event.pointerId); } catch { /* no capture: the move events still come while over the handle */ }
+	});
+	handle.addEventListener('pointermove', (event) => {
+		if (dragging) width = applySidebarWidth(event.clientX);
+	});
+	const end = () => {
+		if (!dragging) return;
+		dragging = false;
+		document.body.classList.remove('sidebar-resizing');
+		if (width === null) return; // a click without a move
+		state.settings.sidebarWidth = width;
+		db.setSetting('sidebarWidth', width);
+	};
+	handle.addEventListener('pointerup', end);
+	handle.addEventListener('pointercancel', end);
+	handle.addEventListener('dblclick', () => {
+		applySidebarWidth(null);
+		state.settings.sidebarWidth = null;
+		db.setSetting('sidebarWidth', null);
+	});
 }
 
 const ANCHORS = [
@@ -486,11 +553,54 @@ function closeSearch(clearInput = false) {
 	}
 }
 
-function resultItem(name, code, membership) {
+function resultItem(name, code, membership, known = false) {
 	const type = membership.membershipType;
 	const logo = C.PLATFORM_LOGOS.includes(type) ? `<img class="platformLogo" src="css/images/logo${type}.svg" alt="">` : '<i class="bx bx-user"></i>';
 	const fullName = code ? `${name}#${String(code).padStart(4, '0')}` : name;
-	return `<li><div class="sresult" data-action="add-search" data-id="${esc(membership.membershipId)}" data-type="${type}" role="button" tabindex="0">${logo}${esc(fullName)}</div></li>`;
+	const mark = known ? `<i class="bx bx-history sresult-known" title="${esc(t('searchKnown'))}"></i>` : '';
+	return `<li><div class="sresult${known ? ' known' : ''}" data-action="add-search" data-id="${esc(membership.membershipId)}" data-type="${type}" role="button" tabindex="0">${logo}${esc(fullName)}${mark}</div></li>`;
+}
+
+/*
+ * Known players (local suggestions). Bungie finds only full names, so a part of a
+ * name is matched against players the app knows: bookmarks, fireteam members and
+ * earlier search results (IndexedDB meta "knownPlayers", at most 500).
+ */
+let knownStore = null;
+let knownSaveTimer = 0;
+
+async function loadKnown() {
+	if (!knownStore) knownStore = (await db.getMeta('knownPlayers').catch(() => null)) || [];
+	return knownStore;
+}
+
+function rememberPlayers(entries) {
+	if (!entries.length) return;
+	knownStore = mergeKnown(knownStore || [], entries);
+	clearTimeout(knownSaveTimer);
+	knownSaveTimer = setTimeout(() => db.setMeta('knownPlayers', knownStore), 1000);
+}
+
+const knownEntry = (player) => ({ id: player.membershipId, type: player.membershipType, ...splitName(player.bungieName || player.displayName) });
+
+function knownList() {
+	const live = [...playerList(), ...fireteam.getMembers()].filter(p => p?.membershipId).map(knownEntry);
+	return mergeKnown(knownStore || [], live);
+}
+
+function knownItems(input) {
+	return matchKnown(knownList(), input).map(p => ({ id: p.id, html: resultItem(p.name, p.code, { membershipId: p.id, membershipType: p.type }, true) }));
+}
+
+/** At once while typing: the known players that match (the Bungie search follows). */
+async function showKnown(raw) {
+	const input = (raw || '').trim();
+	if (!input) return;
+	await loadKnown();
+	if (input !== el.searchInput.value.trim()) return;
+	const items = knownItems(input);
+	el.suggBox.innerHTML = items.map(i => i.html).join('') + `<li class="sresult-info">${esc(t('searching'))}</li>`;
+	el.searchWrapper.classList.add('active');
 }
 
 async function searchPlayer(raw) {
@@ -500,37 +610,46 @@ async function searchPlayer(raw) {
 		closeSearch(true);
 		return;
 	}
-	el.suggBox.innerHTML = `<li class="sresult-info">${esc(t('searching'))}</li>`;
+	await loadKnown();
+	const local = knownItems(input);
+	el.suggBox.innerHTML = local.map(i => i.html).join('') + `<li class="sresult-info">${esc(t('searching'))}</li>`;
 	el.searchWrapper.classList.add('active');
 
 	const match = input.match(/^(.+)#(\d{1,4})$/);
 	const results = [];
-	const seen = new Set();
+	const seen = new Set(local.map(i => i.id));
+	const found = [];
 	try {
 		if (match) {
 			const memberships = await api.searchExact(match[1].trim(), Number(match[2]));
 			for (const m of memberships) {
+				found.push({ id: m.membershipId, type: m.membershipType, name: m.bungieGlobalDisplayName || m.displayName, code: m.bungieGlobalDisplayNameCode });
 				if (seen.has(m.membershipId)) continue;
 				seen.add(m.membershipId);
 				results.push(resultItem(m.bungieGlobalDisplayName || m.displayName, m.bungieGlobalDisplayNameCode, m));
 			}
 		}
-		const prefix = match ? match[1].trim() : input;
-		const response = await api.searchByPrefix(prefix, 0);
+		// Bungie: all players with exactly this name (any #code)
+		const prefix = match ? match[1].trim() : splitName(input).name;
+		const response = prefix ? await api.searchByPrefix(prefix, 0) : {};
 		for (const user of response.searchResults || []) {
 			const membership = user.destinyMemberships?.[0];
+			if (membership) found.push({ id: membership.membershipId, type: membership.membershipType, name: user.bungieGlobalDisplayName, code: user.bungieGlobalDisplayNameCode });
 			if (!membership || seen.has(membership.membershipId)) continue;
 			seen.add(membership.membershipId);
 			results.push(resultItem(user.bungieGlobalDisplayName, user.bungieGlobalDisplayNameCode, membership));
 		}
 	} catch (error) {
 		if (seq !== searchSeq) return;
-		el.suggBox.innerHTML = `<li class="sresult-info error">${esc(error.message)}</li>`;
+		el.suggBox.innerHTML = local.map(i => i.html).join('') + `<li class="sresult-info error">${esc(error.message)}</li>`;
 		notify(t('searchFailed', { msg: error.message }), 'error', 5000);
 		return;
 	}
+	rememberPlayers(found);
 	if (seq !== searchSeq) return; // a newer search runs
-	el.suggBox.innerHTML = results.length ? results.join('') : `<li class="sresult-info">${esc(t('noResults'))}</li>`;
+	const all = [...local.map(i => i.html), ...results];
+	const hint = !results.length && !match ? `<li class="sresult-info">${esc(t(local.length ? 'searchFullName' : 'searchNoPartial'))}</li>` : '';
+	el.suggBox.innerHTML = all.length ? all.join('') + hint : (hint || `<li class="sresult-info">${esc(t('noResults'))}</li>`);
 }
 
 /*********************************************************************************/
@@ -542,7 +661,9 @@ export function renderPlayerList() {
 		const id = esc(player.membershipId);
 		const active = player.membershipId === state.currentId ? ' active' : '';
 		const busy = state.loading.has(player.membershipId) ? ' refreshing' : '';
+		const name = esc(player.bungieName || player.displayName);
 		return `<li class="player-item${active}${busy}" id="acc-${id}" data-action="show-player" data-pid="${id}" role="button" tabindex="0">` +
+			(player.avatar ? `<img class="player-avatar" src="${esc(imgUrl(player.avatar))}" alt="" title="${name}">` : `<span class="player-avatar" title="${name}">${name.slice(0, 1)}</span>`) +
 			`<div class="player-info"><span class="player-name" title="${esc(player.bungieName || player.displayName)}">${esc(player.bungieName || player.displayName)}</span></div>` +
 			'<div class="player-actions">' +
 			`<i class="bx bx-refresh" data-action="refresh-player" data-pid="${id}" title="${esc(t('refresh'))}" role="button" tabindex="0"></i>` +
@@ -553,6 +674,8 @@ export function renderPlayerList() {
 	const pending = [...el.playerBucket.querySelectorAll('.loading-player')];
 	el.playerBucket.innerHTML = rows.join('');
 	pending.forEach(row => el.playerBucket.appendChild(row));
+	// The small sidebar shows players; without players it collapses fully.
+	if (sidebarStage === 'mini' && !state.players.size) setSidebarStage('hidden', false);
 }
 
 function addLoadingRow(id) {

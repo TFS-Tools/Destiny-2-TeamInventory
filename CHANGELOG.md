@@ -48,6 +48,13 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
   match the DIM wishlist), dimmer blue for 90 % (1 mismatch) and 80 % (2 mismatches).
 - **Settings panel**: the settings menu has a new item "Settings" with Compact Mode
   (less space between items), Disable Animations and Clear Cache.
+- **Sidebar stages**: the menu button switches between 3 stages: full → small (only
+  the profile pictures of the players and the gear; only when players are in the
+  list) → hidden (only the menu button) → full. The bookmark screens use the small
+  stage. The stage is saved.
+- **Resizable sidebar**: drag the right edge of the full sidebar (200 to 480 px);
+  double-click it for the default width. The width is saved. The default width is
+  25 % smaller (240 px instead of 320 px).
 - **Bookmark button** at the bottom of the sidebar, next to the fireteam button: opens
   "Bookmarks - Players".
 - Very light class colours on the class columns (Titan, Hunter, Warlock).
@@ -58,6 +65,12 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
   (`buildDefinitions` and `buildPlayer` with saved API answers).
 - New background animations "Hive" and "SIVA" (see below), and easter eggs for Matrix
   and Hive.
+
+- **Player search with parts of names**: the Bungie search finds only full names
+  (all `#codes` of one name; Bungie changed this, the old prefix search is gone). Now a
+  part of a name shows at once the matching known players: bookmarks, fireteam members
+  and earlier search results (stored in IndexedDB, at most 500; marked with a small
+  clock). The Bungie results for the full name follow below.
 
 ### Changed
 - **Arrow keys** are only for the screen navigation: they move to the next screen at
@@ -123,6 +136,8 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
     font (`fonts/destiny_symbols_common.otf`). No controller, keyboard, mouse or emoji
     glyphs.
   - Hive: the runes turn Matrix green.
+- Character banners: they fill the column, but are not bigger than the emblem image
+  (474 px times the icon size); in wide columns they are centred.
 - Player header: bigger profile picture, same height as the two names.
 - Update banner: at the top left corner of the player frame; it sticks to the top of
   the window when you scroll.

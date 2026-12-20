@@ -51,6 +51,7 @@ Only step 4 waits for the network. A first start shows the page at once with
 | `activitystats.js` | Loads activity stats (2 players at a time, cache 1 hour in IndexedDB meta `act-<id>`) |
 | `filterlist.js` | Copies of an item name in a player model (pure, tested) |
 | `itemsearch.js` | Magnifier search, suggestions, dimming |
+| `knownplayers.js` | Known players for the player search: part-of-name match, merge (pure, tested); stored in IndexedDB meta `knownPlayers` |
 | `effects.js` | Canvas particle engine for the background effects and previews (Matrix and Hive share `glyphRain()`: glyphs are drawn once into small canvases. Matrix: characters, easter egg Destiny symbols of `fonts/destiny_symbols_common.otf`; Hive: runes of `fonts/hive_runes.ttf`, easter egg green. Fonts declared in `conf.css`; `setEffectAlt()` switches the easter eggs, settings `matrixD2` and `hiveGreen`) |
 | `loading.js` | Loading screen |
 | `notify.js` | Message balloons |
@@ -107,7 +108,7 @@ checks 2 and 3 cover them.
 | Endpoint | Use |
 |---|---|
 | `GET /Destiny2/Manifest/` | Manifest version and table paths |
-| `POST /User/Search/GlobalName/{page}/` | Search by name prefix |
+| `POST /User/Search/GlobalName/{page}/` | All players with one full name (any code); Bungie no longer matches parts of names |
 | `POST /Destiny2/SearchDestinyPlayerByBungieName/-1/` | Exact search `Name#1234` |
 | `GET /Destiny2/{type}/Profile/{id}/LinkedProfiles/` | Find the Destiny profile of an account |
 | `GET /Destiny2/{type}/Profile/{id}/?components=…` | Profile: 100, 102, 200, 201, 205, 300, 304 (item stats), 305, 800, 900 |
@@ -151,5 +152,6 @@ CORS-safe; Bungie reads it as JSON.
 | `godroll.test.mjs` | God-roll level 100 / 90 / 80 / 0 (perks and masterwork) |
 | `activities.test.mjs` | Raid / dungeon grouping, PvP rows |
 | `filterlist.test.mjs` | Copies of an item name |
+| `knownplayers.test.mjs` | Part-of-name match of known players, order, code filter, merge |
 | `defs.test.mjs` | `buildDefinitions` of the manifest worker (run in a `vm` sandbox) with saved tables in `tests/fixtures/` |
 | `player.test.mjs` | `buildPlayer` with a saved profile answer |

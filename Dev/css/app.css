@@ -2031,12 +2031,21 @@
 		display: none;
 	}
 
-	/* character heads: emblem fills the column */
+	/* character heads: emblem fills the column, but not more than the size of the
+	   emblem image (474 x 96 px) times the icon size; centred in the column */
 	.char-section .charEmblemImg,
 	.char-section .charEmblemImg img,
 	.char-section .charStats
 	{
 		width: 100%;
+		max-width: calc(474px * var(--sizeMultiplier, 1));
+	}
+
+	.char-section .charEmblemImg,
+	.char-section .charStats
+	{
+		margin-left: auto;
+		margin-right: auto;
 	}
 
 	.char-section

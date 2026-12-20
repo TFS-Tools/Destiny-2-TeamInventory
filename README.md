@@ -19,8 +19,10 @@ server code. All data stays in your browser.
 
 ## Features
 
-- **Player search**: search by Bungie name (`Name#1234`) or by the start of a name.
-- **Player list**: keep many players in the sidebar; switch with a click.
+- **Player search**: search by Bungie name (`Name#1234`) or full name; a part of a name
+  suggests known players (bookmarks, fireteam, earlier searches).
+- **Player list**: keep many players in the sidebar; switch with a click. The sidebar
+  is resizable and has 3 stages: full, small (profile pictures only) and hidden.
 - **Exotic collection**: all exotic weapons and armor; items you do not have are grey.
   A ring around a weapon shows the catalyst progress (gold ring = complete).
 - **Characters**: power level, the six character stats, equipment and inventory with

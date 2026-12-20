@@ -19,7 +19,8 @@ DIM orange and blue, accent colors */
 :root {
 	--sizeMultiplier: 1;
 	--iconSize: calc(50px * var(--sizeMultiplier));
-	--sidebar-width: 20rem;
+	--sidebar-width: 15rem; /* full sidebar (drag handle changes it, saved in the settings) */
+	--sidebar-mini: 60px;  /* small sidebar: profile pictures only */
 	/* Character column: 1/3 of the main view (container query width), 200–400px */
 	--columWidth: clamp(200px, calc((100cqw - 2rem) / 3), 400px);
 	--hovercolor: gray;

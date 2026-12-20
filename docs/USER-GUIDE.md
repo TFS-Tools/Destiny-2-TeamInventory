@@ -4,11 +4,14 @@
 
 1. Type a Bungie name in the search field at the top of the sidebar.
    - `Name#1234` finds this exact player.
-   - Only the start of a name (`Name`) shows a list of matches.
+   - A full name without the code (`Name`) shows all players with this name.
+   - A part of a name shows at once the players the app knows (bookmarks, fireteam
+     members, earlier search results; small clock icon). Bungie itself finds new
+     players only by their full name.
 2. Click a result. The app loads the player and shows a progress bar in the list.
 
 The player stays in the sidebar list, also after a reload. The app loads the data
-of a player again when it is older than 15 minutes.
+of the shown player again when it is older than 5 minutes.
 
 ## 2. The player view
 
@@ -57,6 +60,18 @@ the vault.
 The layout follows the window width. In a narrow window or on a phone, each class
 or character becomes its own block, and each slot shows its name.
 
+### Sidebar
+
+The menu button at the top of the sidebar switches between 3 stages:
+
+1. **Full**: search, anchors, player list and all buttons. Drag the right edge to
+   change the width (double-click it for the default width).
+2. **Small**: only the profile pictures of your players (click one to show it) and
+   the gear for the settings. Only when there are players in the list.
+3. **Hidden**: only the menu button.
+
+The app saves the stage and the width.
+
 ## 3. Screens
 
 The main view has more screens around it. Move between them with:
@@ -75,7 +90,7 @@ The main view has more screens around it. Move between them with:
 
 The screens of the top rows use the members of your fireteam (login needed); the
 sidebar is hidden there. The bottom screens use your bookmarked players; the sidebar
-is closed there, but you can open it. When you are logged in, your own player is
+is small there, but you can open it. When you are logged in, your own player is
 always the first row (lightly dimmed). `Esc` goes back to the main view.
 
 ### Fireteam view

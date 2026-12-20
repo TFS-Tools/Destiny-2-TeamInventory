@@ -716,3 +716,143 @@
 	{
 		pointer-events: auto;
 	}
+
+/* SIDEBAR STAGES: full (resizable) | mini (profile pictures and gear) | hidden */
+
+	.player-avatar { display: none; }
+
+	.sidebar.mini
+	{
+		width: var(--sidebar-mini);
+		padding: 2px 4px;
+	}
+
+	.sidebar.mini ~ #Main,
+	#Main.sidebar-mini
+	{
+		left: var(--sidebar-mini);
+		width: calc(100% - var(--sidebar-mini));
+	}
+
+	body:has(.sidebar.mini) { --main-left: var(--sidebar-mini); }
+
+	.sidebar.mini .sidebar-content * :not(.sidebar #sidebar-btn) { opacity: 1; }
+
+	.sidebar.mini .sidebar-logo-link,
+	.sidebar.mini .nav-list:has(.search-input),
+	.sidebar.mini .nav-symbols,
+	.sidebar.mini .sidebar-content > h3,
+	.sidebar.mini .player-info,
+	.sidebar.mini .player-actions,
+	.sidebar.mini .button-progress-bar,
+	.sidebar.mini #settingsBtnFireteam,
+	.sidebar.mini #settingsBtnBookmarks,
+	.sidebar.mini .settingsLogBtns
+	{
+		display: none !important;
+	}
+
+	.sidebar.mini .sidebar-logo-details
+	{
+		left: 0;
+		justify-content: center;
+	}
+
+	.sidebar.mini #sidebar-btn
+	{
+		position: static;
+		font-size: 36px;
+	}
+
+	.sidebar.mini .playerBucket
+	{
+		max-height: calc(100vh - 60px - 4rem);
+		overflow-y: auto;
+		scrollbar-width: none;
+	}
+
+	.sidebar.mini .player-item
+	{
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		margin: 0.4rem auto 0;
+		padding: 0;
+		border-radius: 10px;
+	}
+
+	.sidebar.mini .player-avatar
+	{
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		border-radius: 8px;
+		object-fit: cover;
+		background: rgba(255, 255, 255, 0.08);
+		color: #fff;
+		font-weight: 600;
+	}
+
+	.sidebar.mini .settingsBar,
+	.sidebar.mini .settingsBtns
+	{
+		width: var(--sidebar-mini);
+		padding: 0;
+		justify-content: center;
+	}
+
+	.sidebar.mini .settingsBtns > #settingsBtnCog { width: 100%; }
+
+	/* Fireteam screens: no sidebar in any stage */
+	body.fireteam-mode .sidebar.mini ~ #Main,
+	body.fireteam-mode #Main.sidebar-mini
+	{
+		left: 0;
+		width: 100%;
+	}
+
+	/* Drag handle at the right edge of the full sidebar */
+	.sidebar-resizer
+	{
+		display: none;
+		position: absolute;
+		top: 0;
+		right: -4px;
+		width: 8px;
+		height: 100%;
+		cursor: col-resize;
+		z-index: 102;
+	}
+
+	.sidebar.open .sidebar-resizer { display: block; }
+	.sidebar-resizer:hover,
+	body.sidebar-resizing .sidebar-resizer { background: linear-gradient(90deg, transparent 3px, rgba(255, 255, 255, 0.25) 3px, rgba(255, 255, 255, 0.25) 5px, transparent 5px); }
+
+	body.sidebar-resizing,
+	body.sidebar-resizing * { cursor: col-resize !important; user-select: none; }
+	body.sidebar-resizing .sidebar,
+	body.sidebar-resizing #Main,
+	body.sidebar-resizing .settingsBar,
+	body.sidebar-resizing .settingsBtns { transition: none !important; }
+
+	@media (max-width: 899px)
+	{
+		.sidebar.open .sidebar-resizer { display: none; }
+	}
+
+	/* Full sidebar head: logo and name at the left, menu button at the right (any width) */
+	.sidebar.open .sidebar-content .sidebar-logo-details
+	{
+		left: 0;
+		justify-content: space-between;
+		gap: 0.3rem;
+		padding: 0 0.2rem;
+	}
+
+	.sidebar.open .sidebar-logo-link { min-width: 0; overflow: hidden; white-space: nowrap; }
+	.sidebar.open #sidebar-btn { position: static; flex: none; }
+
+/* Player search: known players (local suggestions) carry a small history mark */
+	.sresult .sresult-known { margin-left: auto; opacity: 0.55; font-size: 1rem; }

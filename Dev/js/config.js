@@ -113,5 +113,7 @@ export const DEFAULT_SETTINGS = {
 	matrixD2: false,    // easter egg: Destiny symbols in the Matrix animation
 	hiveGreen: false,   // easter egg: green runes in the Hive animation
 	currentPlayer: null,
-	filterItems: []     // item names for the filter matrix (funnel icon in the item popup)
+	filterItems: [],    // item names for the filter matrix (funnel icon in the item popup)
+	sidebarStage: 'full', // full | mini (profile pictures only) | hidden (only the menu button)
+	sidebarWidth: null    // px of the full sidebar (drag handle); null = default width (conf.css)
 };

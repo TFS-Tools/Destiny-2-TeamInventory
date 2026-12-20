@@ -4,6 +4,10 @@
 
 const translations = {
 	en: {
+		searchKnown: 'Known player (bookmark, fireteam or earlier search)',
+		searchFullName: 'Other players: Bungie finds them only by their full name.',
+		searchNoPartial: 'No known player. Bungie finds new players only by their full name (Name or Name#1234).',
+		resizeSidebar: 'Drag to change the width (double-click: default width)',
 		screenBmPlayers: 'Bookmarks - Players',
 		settings: 'Settings',
 		openBookmarks: 'Open Bookmarks - Players',
@@ -144,6 +148,10 @@ const translations = {
 		scrollDownToExit: 'Scroll down to return'
 	},
 	de: {
+		searchKnown: 'Bekannter Spieler (Lesezeichen, Einsatztrupp oder frühere Suche)',
+		searchFullName: 'Andere Spieler: Bungie findet sie nur mit dem vollen Namen.',
+		searchNoPartial: 'Kein bekannter Spieler. Bungie findet neue Spieler nur mit dem vollen Namen (Name oder Name#1234).',
+		resizeSidebar: 'Ziehen, um die Breite zu ändern (Doppelklick: Standardbreite)',
 		screenBmPlayers: 'Lesezeichen - Spieler',
 		settings: 'Einstellungen',
 		openBookmarks: 'Lesezeichen - Spieler öffnen',
@@ -284,6 +292,10 @@ const translations = {
 		scrollDownToExit: 'Nach unten scrollen zum Zurückkehren'
 	},
 	es: {
+		searchKnown: 'Jugador conocido (marcador, escuadra o búsqueda anterior)',
+		searchFullName: 'Otros jugadores: Bungie solo los encuentra por su nombre completo.',
+		searchNoPartial: 'Ningún jugador conocido. Bungie solo encuentra jugadores nuevos por su nombre completo (Nombre o Nombre#1234).',
+		resizeSidebar: 'Arrastra para cambiar el ancho (doble clic: ancho predeterminado)',
 		screenBmPlayers: 'Marcadores - Jugadores',
 		settings: 'Ajustes',
 		openBookmarks: 'Abrir Marcadores - Jugadores',
@@ -424,6 +436,10 @@ const translations = {
 		scrollDownToExit: 'Desliza hacia abajo para volver'
 	},
 	fr: {
+		searchKnown: 'Joueur connu (favori, escouade ou recherche précédente)',
+		searchFullName: 'Autres joueurs : Bungie ne les trouve qu\'avec leur nom complet.',
+		searchNoPartial: 'Aucun joueur connu. Bungie ne trouve les nouveaux joueurs qu\'avec leur nom complet (Nom ou Nom#1234).',
+		resizeSidebar: 'Glisser pour changer la largeur (double-clic : largeur par défaut)',
 		screenBmPlayers: 'Favoris - Joueurs',
 		settings: 'Paramètres',
 		openBookmarks: 'Ouvrir Favoris - Joueurs',
@@ -564,6 +580,10 @@ const translations = {
 		scrollDownToExit: 'Faire défiler vers le bas pour revenir'
 	},
 	it: {
+		searchKnown: 'Giocatore noto (segnalibro, squadra o ricerca precedente)',
+		searchFullName: 'Altri giocatori: Bungie li trova solo con il nome completo.',
+		searchNoPartial: 'Nessun giocatore noto. Bungie trova i nuovi giocatori solo con il nome completo (Nome o Nome#1234).',
+		resizeSidebar: 'Trascina per cambiare la larghezza (doppio clic: larghezza predefinita)',
 		screenBmPlayers: 'Segnalibri - Giocatori',
 		settings: 'Impostazioni',
 		openBookmarks: 'Apri Segnalibri - Giocatori',
@@ -704,6 +724,10 @@ const translations = {
 		scrollDownToExit: 'Scorri verso il basso per tornare'
 	},
 	ja: {
+		searchKnown: '既知のプレイヤー (ブックマーク、ファイアチーム、以前の検索)',
+		searchFullName: '他のプレイヤー: Bungie は完全な名前でのみ検索できます。',
+		searchNoPartial: '既知のプレイヤーはいません。Bungie は新しいプレイヤーを完全な名前 (名前 または 名前#1234) でのみ検索できます。',
+		resizeSidebar: 'ドラッグで幅を変更 (ダブルクリック: 標準の幅)',
 		screenBmPlayers: 'ブックマーク - プレイヤー',
 		settings: '設定',
 		openBookmarks: 'ブックマーク - プレイヤーを開く',
@@ -844,6 +868,10 @@ const translations = {
 		scrollDownToExit: '下にスクロールして戻る'
 	},
 	ko: {
+		searchKnown: '알려진 플레이어 (북마크, 화력팀 또는 이전 검색)',
+		searchFullName: '다른 플레이어: Bungie는 전체 이름으로만 찾습니다.',
+		searchNoPartial: '알려진 플레이어가 없습니다. Bungie는 새 플레이어를 전체 이름(이름 또는 이름#1234)으로만 찾습니다.',
+		resizeSidebar: '드래그하여 너비 변경 (더블 클릭: 기본 너비)',
 		screenBmPlayers: '북마크 - 플레이어',
 		settings: '설정',
 		openBookmarks: '북마크 - 플레이어 열기',
@@ -984,6 +1012,10 @@ const translations = {
 		scrollDownToExit: '아래로 스크롤하여 돌아가기'
 	},
 	pl: {
+		searchKnown: 'Znany gracz (zakładka, drużyna lub wcześniejsze wyszukiwanie)',
+		searchFullName: 'Inni gracze: Bungie znajduje ich tylko po pełnej nazwie.',
+		searchNoPartial: 'Brak znanego gracza. Bungie znajduje nowych graczy tylko po pełnej nazwie (Nazwa lub Nazwa#1234).',
+		resizeSidebar: 'Przeciągnij, aby zmienić szerokość (dwuklik: domyślna szerokość)',
 		screenBmPlayers: 'Zakładki - Gracze',
 		settings: 'Ustawienia',
 		openBookmarks: 'Otwórz Zakładki - Gracze',
@@ -1124,6 +1156,10 @@ const translations = {
 		scrollDownToExit: 'Przewiń w dół, aby wrócić'
 	},
 	'pt-br': {
+		searchKnown: 'Jogador conhecido (favorito, esquadra ou busca anterior)',
+		searchFullName: 'Outros jogadores: a Bungie só os encontra pelo nome completo.',
+		searchNoPartial: 'Nenhum jogador conhecido. A Bungie só encontra jogadores novos pelo nome completo (Nome ou Nome#1234).',
+		resizeSidebar: 'Arraste para mudar a largura (clique duplo: largura padrão)',
 		screenBmPlayers: 'Favoritos - Jogadores',
 		settings: 'Configurações',
 		openBookmarks: 'Abrir Favoritos - Jogadores',
@@ -1264,6 +1300,10 @@ const translations = {
 		scrollDownToExit: 'Role para baixo para voltar'
 	},
 	ru: {
+		searchKnown: 'Известный игрок (закладка, боевая группа или прошлый поиск)',
+		searchFullName: 'Другие игроки: Bungie находит их только по полному имени.',
+		searchNoPartial: 'Нет известных игроков. Bungie находит новых игроков только по полному имени (Имя или Имя#1234).',
+		resizeSidebar: 'Перетащите, чтобы изменить ширину (двойной щелчок: ширина по умолчанию)',
 		screenBmPlayers: 'Закладки - Игроки',
 		settings: 'Настройки',
 		openBookmarks: 'Открыть Закладки - Игроки',
@@ -1404,6 +1444,10 @@ const translations = {
 		scrollDownToExit: 'Прокрутите вниз для возврата'
 	},
 	'zh-chs': {
+		searchKnown: '已知玩家（书签、火力战队或之前的搜索）',
+		searchFullName: '其他玩家：Bungie 只能按完整名称查找。',
+		searchNoPartial: '没有已知玩家。Bungie 只能按完整名称（名称 或 名称#1234）查找新玩家。',
+		resizeSidebar: '拖动以更改宽度（双击：默认宽度）',
 		screenBmPlayers: '书签 - 玩家',
 		settings: '设置',
 		openBookmarks: '打开 书签 - 玩家',
@@ -1544,6 +1588,10 @@ const translations = {
 		scrollDownToExit: '向下滚动返回'
 	},
 	'zh-cht': {
+		searchKnown: '已知玩家（書籤、火力戰隊或先前的搜尋）',
+		searchFullName: '其他玩家：Bungie 只能依完整名稱尋找。',
+		searchNoPartial: '沒有已知玩家。Bungie 只能依完整名稱（名稱 或 名稱#1234）尋找新玩家。',
+		resizeSidebar: '拖曳以變更寬度（雙擊：預設寬度）',
 		screenBmPlayers: '書籤 - 玩家',
 		settings: '設定',
 		openBookmarks: '開啟 書籤 - 玩家',
