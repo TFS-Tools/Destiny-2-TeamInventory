@@ -70,13 +70,8 @@
 		cursor: pointer;
 	}
 
-/* EXOTIC ITEMS: thin gold frame like in game */
-
-	.char-section .itemIconContainer.exotic:not(.equipped) > img:first-child,
-	.vault-section .itemIconContainer.exotic > img:first-child
-	{
-		box-shadow: inset 0 0 0 1px var(--exotic);
-	}
+/* EXOTIC ITEMS: no own frame. Gold frames are only for masterworks and completed
+   catalysts. */
 
 /* TIER PIPS (gear tier 1–5) */
 
@@ -134,10 +129,23 @@
 
 /* MASTERWORK (gold border, rule in playerDetails-classes.css) */
 
+	/* Equipped (thick white border): the masterwork frame lies on the inner part of
+	   the white border (an outline is drawn above it, an inset shadow would be hidden) */
 	.itemIconContainer.master.equipped > img
 	{
 		border: none;
-		box-shadow: inset 0 0 0 2px rgba(249, 217, 92, 1);
+		box-shadow: none;
+		outline: 2px solid rgba(249, 217, 92, 1);
+		outline-offset: 0;
+	}
+
+	/* Equipped: the catalyst and god-roll rings also lie on the white border; 2px of
+	   white stays visible outside */
+	.itemIconContainer.equipped .catalyst-border,
+	.itemIconContainer.equipped .godroll-border
+	{
+		inset: -2px;
+		z-index: 11;
 	}
 
 /* VAULT BUCKET HEADLINES */
@@ -423,10 +431,10 @@
 		overflow: hidden;
 	}
 
+	/* selected player: only a lighter frame (no coloured bar on the left) */
 	.player-item.active
 	{
 		border-color: rgba(255, 255, 255, 0.55);
-		box-shadow: inset 3px 0 0 var(--grad0);
 	}
 
 	.player-item .player-actions i
@@ -907,7 +915,7 @@
 	{
 		position: absolute;
 		inset: 0;
-		z-index: 1;
+		z-index: 3; /* above the icon, the catalyst ring and the masterwork frame */
 		pointer-events: none;
 		border-radius: calc(var(--iconSize) * 0.1 + 2.5px);
 		padding: 3px;
@@ -917,8 +925,23 @@
 		mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 	}
 
-	.itemIconContainer.gr-90 .godroll-border { background: rgba(63, 169, 255, 0.55); }
-	.itemIconContainer.gr-80 .godroll-border { background: rgba(63, 169, 255, 0.28); }
+	.itemIconContainer.gr-90 .godroll-border { background: rgba(63, 169, 255, 0.8); }
+	.itemIconContainer.gr-80 .godroll-border { background: rgba(63, 169, 255, 0.6); }
+
+	/* Settings submenu "God Rolls" off: no rings */
+	html.no-godroll .itemIconContainer .godroll-border { display: none; }
+
+	/* The god-roll ring has priority: the masterwork frame moves inside the icon
+	   (no outer border or glow that covers the ring); the catalyst ring is not shown. */
+	html:not(.no-godroll) .itemIconContainer.godroll.master > img
+	{
+		border: none;
+		box-shadow: none;
+		outline: 2px solid rgba(249, 217, 92, 1);
+		outline-offset: -2px;
+	}
+
+	html:not(.no-godroll) .itemIconContainer.godroll .catalyst-border { display: none !important; }
 	.itemIconContainer > img:not(.loaded) ~ .godroll-border { display: none; }
 
 /* MANIFEST PROGRESS BAR: 3px, full width, only while a download is active */
@@ -1050,7 +1073,7 @@
 		width: 31rem;
 		padding: 0.8rem;
 		gap: 0.5rem;
-		grid-template-columns: repeat(6, 1fr); /* 12 animations: 2 even rows */
+		grid-template-columns: repeat(7, minmax(0, 1fr)); /* 13 animations: rows of 7 and 6; minmax: long words (German) do not widen a column */
 		background-color: var(--grad1);
 		border-radius: 12px;
 		border: solid rgba(255, 255, 255, 0.08) 2px; /* was black 30 % */
@@ -1068,7 +1091,7 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 0.25rem;
-		padding: 0.3rem;
+		padding: 0.3rem 0.15rem;
 		border-radius: 8px;
 		cursor: pointer;
 		font-size: 0.7rem;
@@ -1076,6 +1099,9 @@
 		line-height: 1.1;
 		transition: background-color 0.2s;
 	}
+
+	.anim-opt { min-width: 0; }
+	.anim-opt span { max-width: 100%; font-size: 0.62rem; letter-spacing: -0.01em; overflow-wrap: anywhere; hyphens: auto; }
 
 	.anim-opt:hover
 	{
@@ -1110,7 +1136,7 @@
 			left: 0.5rem;
 			right: 0.5rem;
 			width: auto;
-			grid-template-columns: repeat(4, 1fr); /* 3 rows of 4 on small screens */
+			grid-template-columns: repeat(5, minmax(0, 1fr)); /* rows of 5, 5 and 3 on small screens */
 		}
 
 		.settingsThemes
@@ -1877,6 +1903,13 @@
 		border-radius: 0 0 8px 0;
 	}
 
+	/* below the menu button (hidden sidebar): a free tab with a full border */
+	#viewMain .playerUpdated.below-menu
+	{
+		border-top: 1px solid var(--grad0);
+		border-radius: 0 8px 8px 0;
+	}
+
 /*********************************************************************************/
 /* INVENTORY LAYOUT v4: slot rows x columns (classes or characters)              */
 /* Wide: grid with a vertical slot label, rows aligned across the columns.       */
@@ -1970,7 +2003,7 @@
 	.slot-grid
 	{
 		display: grid;
-		grid-template-columns: 1.5rem repeat(var(--cols), minmax(0, 1fr));
+		grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 		column-gap: 0.5rem;
 		row-gap: 0;
 		margin-top: 0.2rem;
@@ -2032,13 +2065,13 @@
 	}
 
 	/* character heads: emblem fills the column, but not more than the size of the
-	   emblem image (474 x 96 px) times the icon size; centred in the column */
+	   62.5 % of the emblem image (474 x 96 px) times the icon size; centred */
 	.char-section .charEmblemImg,
 	.char-section .charEmblemImg img,
 	.char-section .charStats
 	{
 		width: 100%;
-		max-width: calc(474px * var(--sizeMultiplier, 1));
+		max-width: calc(296px * var(--sizeMultiplier, 1)); /* 25 % bigger than half the emblem (237 px) */
 	}
 
 	.char-section .charEmblemImg,
@@ -2143,3 +2176,84 @@
 		padding: 0 0.6rem;
 		gap: 0.5rem;
 	}
+
+/* CHARACTER STAT TOOLTIP: same box as the item-card tooltips, narrower */
+	.charStatsItem { cursor: help; }
+	.charStatsItem:focus-visible { outline: 1px solid var(--grad0); outline-offset: 1px; border-radius: 4px; }
+
+	.item-tip.stat-tip { width: 240px; border-color: color-mix(in srgb, var(--grad0) 60%, transparent); }
+
+	.item-tip .tip-stat-head
+	{
+		display: flex;
+		align-items: center;
+		gap: 0.45rem;
+	}
+
+	.item-tip .tip-stat-head img { width: 22px; height: 22px; }
+	.item-tip .tip-stat-head .tip-name { flex: 1; }
+
+	.item-tip .tip-stat-value
+	{
+		font-size: 1.15rem;
+		font-weight: 500;
+		color: #fff;
+	}
+
+	/* bar 0-200 with a mark at 100 */
+	.item-tip .tip-stat-bar
+	{
+		position: relative;
+		display: block;
+		height: 5px;
+		margin: 0.4rem 0 0.45rem;
+		background: rgba(255, 255, 255, 0.12);
+		border-radius: 3px;
+		overflow: hidden;
+	}
+
+	.item-tip .tip-stat-bar i
+	{
+		display: block;
+		height: 100%;
+		background: var(--grad0);
+		border-radius: 3px;
+	}
+
+	.item-tip .tip-stat-bar::after
+	{
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 0;
+		bottom: 0;
+		width: 1px;
+		background: rgba(255, 255, 255, 0.55);
+	}
+
+	.item-tip.stat-tip .tip-text { display: block; line-height: 1.4; color: rgba(255, 255, 255, 0.8); }
+
+/* Shader tooltip: where to get the shader */
+	.item-tip .tip-source
+	{
+		margin-top: 0.4rem;
+		padding-top: 0.35rem;
+		border-top: 1px solid rgba(255, 255, 255, 0.12);
+		color: color-mix(in srgb, var(--grad0) 55%, #fff);
+		line-height: 1.35;
+	}
+
+	.item-tip .tip-source .bx { vertical-align: -2px; }
+
+/* Armor set bonus in the item card: pieces needed, perk name; active perks bright */
+	.set-bonus .set-count { margin-left: 0.3rem; opacity: 0.7; font-weight: 400; }
+	.set-bonus .item-popup-row { opacity: 0.6; }
+	.set-bonus .item-popup-row.set-active { opacity: 1; }
+	.set-bonus .set-pieces
+	{
+		flex: none;
+		min-width: 4.2rem;
+		font-size: 0.72rem;
+		color: color-mix(in srgb, var(--grad0) 60%, #fff);
+	}
+	.set-bonus .set-active .set-pieces::before { content: '\2713  '; }

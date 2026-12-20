@@ -18,7 +18,9 @@ const TABLES = [
 	'DestinySocketCategoryDefinition',
 	'DestinySandboxPerkDefinition',
 	'DestinyActivityDefinition',      // raids and dungeons (activity cards)
-	'DestinyActivityModeDefinition'   // PvP / Gambit / Trials mode names
+	'DestinyActivityModeDefinition',  // PvP / Gambit / Trials mode names
+	'DestinyCollectibleDefinition',   // shader sources ("Source: ...")
+	'DestinyEquipableItemSetDefinition' // armor sets (2- and 4-piece bonus perks)
 ];
 
 const WORKER_CONSTANTS = {

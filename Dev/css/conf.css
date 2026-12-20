@@ -12,11 +12,22 @@
 	font-display: block;
 }
 
+/* Hive language (easter egg: double-click the language button): the letters A-Y of
+   the runes font; digits and other characters stay in the normal font */
+@font-face {
+	font-family: "Hive Text";
+	src: url("../fonts/hive_runes.ttf") format("truetype");
+	unicode-range: U+0041-0059;
+	font-display: block;
+}
+
 /*
 Variables and mixins that can be used from any SCSS file
 
 DIM orange and blue, accent colors */
 :root {
+	/* Dark page: native scrollbars and form controls in dark (Dark Reader: see the meta tags in index.html) */
+	color-scheme: dark;
 	--sizeMultiplier: 1;
 	--iconSize: calc(50px * var(--sizeMultiplier));
 	--sidebar-width: 15rem; /* full sidebar (drag handle changes it, saved in the settings) */

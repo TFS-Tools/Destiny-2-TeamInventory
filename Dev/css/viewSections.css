@@ -32,6 +32,13 @@
 		z-index: 1;
 	}
 
+	/* Main view: no own stacking context, so that its update banner (z-index 95) is
+	   above the screen arrow zones (90); the arrows must not cover the refresh button */
+	.viewMain { z-index: auto; }
+
+	/* Main view: the player frame starts at the top edge of the window (no gap) */
+	.viewMain, html.compact .viewMain { padding-top: 0; }
+
 	.viewMain.open, .viewFireteam.open
 	{
 		display: grid;

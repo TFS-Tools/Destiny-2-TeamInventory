@@ -6,7 +6,7 @@
 import { state } from './state.js';
 import { t } from './i18n.js';
 import * as C from './config.js';
-import { esc, imgUrl, itemTitle, relativeTime, exoticWeaponTile, exoticArmorTile, itemTile, renderPlayer } from './render.js';
+import { esc, imgUrl, itemTitle, relativeTime, exoticWeaponTile, exoticArmorTile, itemTile, renderPlayer, renderBookmarkCard } from './render.js';
 import { copiesByName } from './filterlist.js';
 import { groupActivities } from './activities.js';
 import * as actStats from './activitystats.js';
@@ -183,8 +183,9 @@ register('Matrix', renderMatrix);
 /*********************************************************************************/
 
 function renderPlayers(players) {
-	return '<div class="team-cards">' + players.map(player =>
-		renderPlayer(player, state.defs, { anchors: false })).join('') + '</div>';
+	// all items of each player; the class blocks line up across the cards
+	return '<div class="team-cards eq-cards">' + players.map(player =>
+		renderBookmarkCard(player, state.defs)).join('') + '</div>';
 }
 
 register('Players', renderPlayers);

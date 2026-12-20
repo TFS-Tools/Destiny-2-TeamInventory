@@ -13,7 +13,7 @@ export const APP_VERSION = '3.5.0';
 // Model version of a stored player. Change it when the player model changes.
 export const PLAYER_MODEL_VERSION = 3; // 3: item stats and all socket plugs
 // Model version of the slim definitions. Change it when manifest-worker.js changes.
-export const DEFS_MODEL_VERSION = 9; // 6: + plug types, perk effects, stat bonuses; 9: + activities, modes, masterwork kind
+export const DEFS_MODEL_VERSION = 11; // 6: + plug types, perk effects, stat bonuses; 9: + activities, modes, masterwork kind; 10: + shader sources; 11: + armor sets
 
 // Inventory buckets in display order: weapons, then armor.
 export const BUCKETS = [
@@ -67,7 +67,9 @@ export const PLAYER_STALE_MS = 5 * 60 * 1000; // older data loads again (shown p
 export const FIRETEAM_REFRESH_S = 60;
 
 // Platform logos that exist in css/images.
-export const PLATFORM_LOGOS = [1, 2, 3, 5];
+export const PLATFORM_LOGOS = [1, 2, 3, 5, 6]; // Xbox, PlayStation, Steam, Stadia, Epic Games
+// Logo file of a platform: SVG, Epic Games uses the favicon of its store (PNG)
+export const platformLogo = (type) => `css/images/logo${type}.${type === 6 ? 'png' : 'svg'}`;
 
 export const LANGUAGES = [
 	{ code: 'de', name: 'Deutsch' },
@@ -109,11 +111,13 @@ export const DEFAULT_SETTINGS = {
 	animation: 'none',
 	noAnimations: false,
 	compact: false,     // compact mode: less space between the items
-	showGodRoll: true,  // blue god-roll stats in the item popup
+	godRolls: true,     // god rolls on or off: blue rings and blue values (Settings submenu)
 	matrixD2: false,    // easter egg: Destiny symbols in the Matrix animation
 	hiveGreen: false,   // easter egg: green runes in the Hive animation
 	currentPlayer: null,
 	filterItems: [],    // item names for the filter matrix (funnel icon in the item popup)
+	hiveLang: false,    // easter egg: interface in Hive runes (English), double-click the language button
+	hiveLangPrev: null, // language before the Hive easter egg
 	sidebarStage: 'full', // full | mini (profile pictures only) | hidden (only the menu button)
 	sidebarWidth: null    // px of the full sidebar (drag handle); null = default width (conf.css)
 };

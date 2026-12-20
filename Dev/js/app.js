@@ -12,7 +12,7 @@ import { initAuth } from './auth.js';
 import { checkDefinitions } from './manifest.js';
 import { initWishlist } from './wishlist.js';
 import {
-	initUI, applyLanguageUI, applyTheme, applyIconSize, applyAnimation, applyEasterEggs, applyNoAnimations, applyCompact, applySidebarSettings, startDefinitionsUpdate,
+	initUI, applyLanguageUI, applyTheme, applyIconSize, applyAnimation, applyEasterEggs, applyNoAnimations, applyCompact, applyGodRolls, applySidebarSettings, startDefinitionsUpdate,
 	renderPlayerList, renderCurrent, showPlayer, refreshPlayer, rerenderAll
 } from './ui.js';
 
@@ -55,6 +55,7 @@ async function loadSettings() {
 	applyIconSize(state.settings.sizeMultiplier, false);
 	applyNoAnimations(state.settings.noAnimations, false);
 	applyCompact(state.settings.compact, false);
+	applyGodRolls(state.settings.godRolls, false);
 	applyEasterEggs();
 	state.settings.animation = applyAnimation(state.settings.animation);
 }

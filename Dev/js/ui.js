@@ -49,6 +49,7 @@ export function initUI() {
 		general: $('.settingsGeneral'),
 		noAnim: $('#settingsNoAnim'),
 		compact: $('#settingsCompact'),
+		godRolls: $('#settingsGodRolls'),
 		about: $('.aboutFrameOuter'),
 		loginBtn: $('#settingsLogin'),
 		logoutBtn: $('#settingsLogout'),
@@ -62,6 +63,7 @@ export function initUI() {
 
 	document.addEventListener('click', onClick);
 	// Easter eggs: double-click the Matrix option (Destiny symbols) or the Hive option (green)
+	el.langBtn.addEventListener('dblclick', () => toggleHiveLang());
 	el.anims.addEventListener('dblclick', (event) => {
 		const anim = event.target.closest('.anim-opt')?.dataset.anim;
 		if (anim in EASTER_EGGS) toggleEasterEgg(anim);
@@ -106,6 +108,7 @@ export function initUI() {
 
 	el.noAnim.addEventListener('change', () => applyNoAnimations(el.noAnim.checked, true));
 	el.compact.addEventListener('change', () => applyCompact(el.compact.checked, true));
+	el.godRolls.addEventListener('change', () => applyGodRolls(el.godRolls.checked, true));
 	share.init({ addPlayer });
 	itemSearch.init();
 	nav.init();
@@ -137,7 +140,9 @@ export function initUI() {
 function buildLanguageOptions() {
 	el.langOpt.innerHTML = C.LANGUAGES.map(lang =>
 		`<div class="lang-opt" id="lang-${lang.code}" data-action="set-lang" data-lang="${lang.code}" role="button" tabindex="0">` +
-		`<span class="flag-icon flag-icon-${lang.code}"></span>&nbsp; ${esc(lang.name)}</div>`).join('');
+		`<span class="flag-icon flag-icon-${lang.code}"></span>&nbsp; ${esc(lang.name)}</div>`).join('') +
+		// Easter egg (double-click the language button): only shown while it is on
+		'<div class="lang-opt hive-opt act" id="lang-hive" data-action="toggle-hive-lang" role="button" tabindex="0"><span class="flag-icon flag-icon-hive"></span>&nbsp; Hive</div>';
 }
 
 /*********************************************************************************/
@@ -159,6 +164,7 @@ const actions = {
 	'toggle-settings': () => { if (el.settingsSubMenu.classList.contains('open')) closePanels(); else togglePanel(el.settingsSubMenu); },
 	'toggle-lang': () => togglePanel(el.langOpt),
 	'set-lang': (target) => setLang(target.dataset.lang),
+	'toggle-hive-lang': () => toggleHiveLang(),
 	'toggle-general': () => { closeAnims(); el.themes.classList.remove('open'); togglePanel(el.general); },
 	'toggle-themes': () => { closeAnims(); el.general.classList.remove('open'); togglePanel(el.themes); },
 	'toggle-anims': () => { el.themes.classList.remove('open'); el.general.classList.remove('open'); toggleAnims(); },
@@ -432,6 +438,9 @@ function setSidebarStage(next, save = true) {
 	el.sidebarBtn.classList.toggle('bx-chevron-left', next === 'mini');
 	el.sidebarBtn.classList.toggle('bx-menu', next === 'hidden');
 	if (next === 'hidden') closePanels();
+	// The update banner follows the frame while the sidebar width changes.
+	placeUpdateBanner();
+	setTimeout(placeUpdateBanner, 350);
 	if (save) {
 		state.settings.sidebarStage = next;
 		db.setSetting('sidebarStage', next);
@@ -499,9 +508,37 @@ const ANCHORS = [
 
 function anchorClick(target, event) {
 	event.preventDefault();
-	const section = document.getElementById(target.dataset.section);
-	if (section) section.scrollIntoView({ behavior: animationsOff() ? 'auto' : 'smooth', block: 'start' });
-	setAnchor(target.id);
+	const scroll = () => {
+		const section = document.getElementById(target.dataset.section);
+		if (section) section.scrollIntoView({ behavior: animationsOff() ? 'auto' : 'smooth', block: 'start' });
+		setAnchor(target.id);
+	};
+	// The sections are in the main view: on another screen, go there first.
+	if (nav.current() !== 'main') {
+		nav.go('main');
+		// The view renders and grows while its images load: jump, then correct once
+		// the height has not changed for 300 ms (at most 3 s).
+		const section = () => document.getElementById(target.dataset.section);
+		let last = -1;
+		let timer = 0;
+		const started = performance.now();
+		const observer = new ResizeObserver(() => {
+			clearTimeout(timer);
+			timer = setTimeout(settle, 300);
+		});
+		const settle = () => {
+			const height = el.viewMain.offsetHeight;
+			if (height !== last && performance.now() - started < 3000) { last = height; timer = setTimeout(settle, 300); return; }
+			observer.disconnect();
+			section()?.scrollIntoView({ behavior: 'auto', block: 'start' });
+		};
+		requestAnimationFrame(() => requestAnimationFrame(() => {
+			section()?.scrollIntoView({ behavior: 'auto', block: 'start' });
+			setAnchor(target.id);
+			observer.observe(el.viewMain);
+			timer = setTimeout(settle, 300);
+		}));
+	} else scroll();
 }
 
 function setAnchor(id) {
@@ -516,9 +553,13 @@ function placeUpdateBanner() {
 	const frame = el.viewMain.querySelector('.playerMain');
 	if (!banner || !frame) return;
 	const rect = frame.getBoundingClientRect();
+	// Hidden sidebar: the menu button is in the upper left corner; the banner goes below it.
+	const button = sidebarStage === 'hidden' ? el.sidebarBtn.getBoundingClientRect() : null;
+	const minTop = button && button.right > rect.left ? Math.round(button.bottom) + 4 : 0;
 	banner.style.left = Math.round(rect.left) + 'px';
-	banner.style.top = Math.max(0, Math.round(rect.top)) + 'px';
-	banner.classList.toggle('stuck', rect.top <= 0);
+	banner.style.top = Math.max(minTop, Math.round(rect.top)) + 'px';
+	banner.classList.toggle('stuck', rect.top <= minTop);
+	banner.classList.toggle('below-menu', minTop > 0 && rect.top <= minTop);
 }
 
 function onScroll() {
@@ -553,9 +594,13 @@ function closeSearch(clearInput = false) {
 	}
 }
 
+// Cross Save: an account has one membership per platform, but only the main one is
+// active (crossSaveOverride = its own type). The others are not shown.
+const activeMembership = (m) => !m.crossSaveOverride || m.crossSaveOverride === m.membershipType;
+
 function resultItem(name, code, membership, known = false) {
 	const type = membership.membershipType;
-	const logo = C.PLATFORM_LOGOS.includes(type) ? `<img class="platformLogo" src="css/images/logo${type}.svg" alt="">` : '<i class="bx bx-user"></i>';
+	const logo = C.PLATFORM_LOGOS.includes(type) ? `<img class="platformLogo" src="${C.platformLogo(type)}" alt="">` : '<i class="bx bx-user"></i>';
 	const fullName = code ? `${name}#${String(code).padStart(4, '0')}` : name;
 	const mark = known ? `<i class="bx bx-history sresult-known" title="${esc(t('searchKnown'))}"></i>` : '';
 	return `<li><div class="sresult${known ? ' known' : ''}" data-action="add-search" data-id="${esc(membership.membershipId)}" data-type="${type}" role="button" tabindex="0">${logo}${esc(fullName)}${mark}</div></li>`;
@@ -622,7 +667,7 @@ async function searchPlayer(raw) {
 	try {
 		if (match) {
 			const memberships = await api.searchExact(match[1].trim(), Number(match[2]));
-			for (const m of memberships) {
+			for (const m of memberships.filter(activeMembership)) {
 				found.push({ id: m.membershipId, type: m.membershipType, name: m.bungieGlobalDisplayName || m.displayName, code: m.bungieGlobalDisplayNameCode });
 				if (seen.has(m.membershipId)) continue;
 				seen.add(m.membershipId);
@@ -633,7 +678,7 @@ async function searchPlayer(raw) {
 		const prefix = match ? match[1].trim() : splitName(input).name;
 		const response = prefix ? await api.searchByPrefix(prefix, 0) : {};
 		for (const user of response.searchResults || []) {
-			const membership = user.destinyMemberships?.[0];
+			const membership = user.destinyMemberships?.find(activeMembership) || user.destinyMemberships?.[0];
 			if (membership) found.push({ id: membership.membershipId, type: membership.membershipType, name: user.bungieGlobalDisplayName, code: user.bungieGlobalDisplayNameCode });
 			if (!membership || seen.has(membership.membershipId)) continue;
 			seen.add(membership.membershipId);
@@ -661,10 +706,13 @@ export function renderPlayerList() {
 		const id = esc(player.membershipId);
 		const active = player.membershipId === state.currentId ? ' active' : '';
 		const busy = state.loading.has(player.membershipId) ? ' refreshing' : '';
+		const progress = refreshSteps.get(player.membershipId);
 		const name = esc(player.bungieName || player.displayName);
 		return `<li class="player-item${active}${busy}" id="acc-${id}" data-action="show-player" data-pid="${id}" role="button" tabindex="0">` +
 			(player.avatar ? `<img class="player-avatar" src="${esc(imgUrl(player.avatar))}" alt="" title="${name}">` : `<span class="player-avatar" title="${name}">${name.slice(0, 1)}</span>`) +
-			`<div class="player-info"><span class="player-name" title="${esc(player.bungieName || player.displayName)}">${esc(player.bungieName || player.displayName)}</span></div>` +
+			`<div class="player-info"><span class="player-name" title="${esc(player.bungieName || player.displayName)}">${esc(player.bungieName || player.displayName)}</span>` +
+			(progress ? `<span class="player-steps">${progress.step}/${progress.total}</span>` : '') + '</div>' +
+			(progress ? `<div class="button-progress-bar" style="width:${(progress.step / progress.total) * 100}%;background:${C.THEMES[state.settings.theme]?.inverse || '#ff0000'}"></div>` : '') +
 			'<div class="player-actions">' +
 			`<i class="bx bx-refresh" data-action="refresh-player" data-pid="${id}" title="${esc(t('refresh'))}" role="button" tabindex="0"></i>` +
 			`<i class="bx bx-trash" data-action="remove-player" data-pid="${id}" title="${esc(t('remove'))}" role="button" tabindex="0"></i>` +
@@ -761,14 +809,31 @@ export async function bookmarkLoaded(player, icon) {
 	}
 }
 
+// Reload progress per player (step / total): shown in the sidebar row, like a new player
+const refreshSteps = new Map();
+
+function updateRefreshRow(membershipId, step, total) {
+	refreshSteps.set(membershipId, { step, total });
+	const row = document.getElementById(`acc-${membershipId}`);
+	if (!row) return;
+	const bar = row.querySelector('.button-progress-bar');
+	const steps = row.querySelector('.player-steps');
+	if (!bar || !steps) { renderPlayerList(); return; }
+	bar.style.width = `${(step / total) * 100}%`;
+	steps.textContent = `${step}/${total}`;
+}
+
 export async function refreshPlayer(membershipId, { silent = false } = {}) {
 	const old = state.players.get(membershipId);
 	if (!old || state.loading.has(membershipId)) return;
 	state.loading.add(membershipId);
+	refreshSteps.set(membershipId, { step: 0, total: 6 });
 	renderPlayerList();
 	try {
 		const defs = await whenDefs();
-		const player = await loadPlayer(old.membershipId, old.membershipType, defs);
+		const player = await loadPlayer(old.membershipId, old.membershipType, defs, {
+			onStep: (step, total) => updateRefreshRow(membershipId, step, total)
+		});
 		if (!state.players.has(membershipId)) return; // removed while it loaded: do not add it again
 		player.membershipId = old.membershipId; // keep the key stable
 		sortedInsert(player);
@@ -781,6 +846,7 @@ export async function refreshPlayer(membershipId, { silent = false } = {}) {
 		if (!silent) notify(t('playerLoadFailed', { msg: error.message }), 'error', 6000);
 	} finally {
 		state.loading.delete(membershipId);
+		refreshSteps.delete(membershipId);
 		renderPlayerList();
 	}
 }
@@ -893,8 +959,10 @@ function showPopup(tile) {
 	}
 	hideTip();
 	info.wishlist = state.wishlist;
+	info.player = player;
 	info.filtered = filterList().includes(info.def?.n);
 	el.popup.innerHTML = renderItemPopup(info, state.defs);
+	popupGodRoll = true;
 	applyGodRollState();
 	el.popup.hidden = false;
 
@@ -917,17 +985,29 @@ function hidePopup() {
 
 /* God-roll stats on or off (eye icon in the stats panel) */
 
+// The eye in the item card hides the god-roll values only for this card: each new
+// card starts with them shown again (not saved).
+let popupGodRoll = true;
+
 function applyGodRollState() {
-	const show = state.settings.showGodRoll !== false;
+	const show = popupGodRoll;
 	el.popup.classList.toggle('gr-off', !show);
 	const eye = el.popup.querySelector('.gr-eye');
 	if (eye) { eye.classList.toggle('bx-show', show); eye.classList.toggle('bx-hide', !show); }
 }
 
-async function toggleGodRoll() {
-	state.settings.showGodRoll = state.settings.showGodRoll === false;
+function toggleGodRoll() {
+	popupGodRoll = !popupGodRoll;
 	applyGodRollState();
-	await db.setSetting('showGodRoll', state.settings.showGodRoll);
+}
+
+/** Settings submenu "God Rolls": blue rings on the tiles and blue values in the item card. */
+export function applyGodRolls(on, save) {
+	const show = on !== false;
+	document.documentElement.classList.toggle('no-godroll', !show);
+	el.godRolls.checked = show;
+	state.settings.godRolls = show;
+	if (save) { db.setSetting('godRolls', show); hidePopup(); }
 }
 
 /* Tooltip for perks, traits, mods and stats in the item popup (hover, focus or tap) */
@@ -946,7 +1026,18 @@ function showTip(row) {
 	}
 	tipRow = row;
 	tipEl.innerHTML = content.innerHTML;
+	const statTip = row.classList.contains('charStatsItem');
+	tipEl.classList.toggle('stat-tip', statTip);
 	tipEl.hidden = false;
+	if (statTip) { // character stat: centred below the stat, else above it
+		const rowRect = row.getBoundingClientRect();
+		const tip = tipEl.getBoundingClientRect();
+		let top = rowRect.bottom + 6;
+		if (top + tip.height > window.innerHeight - 8) top = rowRect.top - tip.height - 6;
+		tipEl.style.left = Math.max(8, Math.min(rowRect.left + rowRect.width / 2 - tip.width / 2, window.innerWidth - tip.width - 8)) + 'px';
+		tipEl.style.top = Math.max(8, top) + 'px';
+		return;
+	}
 	// Beside the popup (right, else left); on small screens below or above the row.
 	const popup = el.popup.getBoundingClientRect();
 	const rowRect = row.getBoundingClientRect();
@@ -985,6 +1076,16 @@ function initTips() {
 		if (row === tipRow && event.pointerType !== 'mouse') hideTip(); else showTip(row);
 	});
 	el.popup.addEventListener('scroll', hideTip, true);
+	// Character stats (banner): hover or focus
+	const statOf = target => target.closest?.('.charStatsItem.has-tip');
+	document.addEventListener('mouseover', (event) => {
+		const stat = statOf(event.target);
+		if (stat) { if (stat !== tipRow) showTip(stat); }
+		else if (tipRow?.classList.contains('charStatsItem')) hideTip();
+	});
+	document.addEventListener('focusin', (event) => { const stat = statOf(event.target); if (stat) showTip(stat); });
+	document.addEventListener('focusout', (event) => { if (statOf(event.target) === tipRow) hideTip(); });
+	window.addEventListener('scroll', () => { if (tipRow?.classList.contains('charStatsItem')) hideTip(); }, { passive: true });
 }
 
 /*********************************************************************************/
@@ -994,12 +1095,41 @@ function initTips() {
 export function applyLanguageUI(lang) {
 	setLanguage(lang);
 	applyTranslations();
-	el.langBtn.className = `flag-icon flag-icon-${lang} lang-btn`;
-	el.langOpt.querySelectorAll('.lang-opt').forEach(node => node.classList.toggle('act', node.dataset.lang === lang));
+	applyHiveLang(lang);
 }
 
-async function setLang(lang) {
+/* Easter egg "Hive": the interface in English, written in Hive runes; the language
+   button shows the Hive flag and the language menu shows "Hive" as selected. */
+function applyHiveLang(lang = state.settings.lang) {
+	const hive = !!state.settings.hiveLang;
+	document.documentElement.classList.toggle('hive-lang', hive);
+	el.langBtn.className = `flag-icon flag-icon-${hive ? 'hive' : lang} lang-btn`;
+	el.langBtn.title = hive ? 'Hive' : '';
+	el.langOpt.querySelectorAll('.lang-opt[data-lang]').forEach(node => node.classList.toggle('act', !hive && node.dataset.lang === lang));
+}
+
+async function toggleHiveLang() {
 	closePanels();
+	const on = !state.settings.hiveLang;
+	if (on) {
+		state.settings.hiveLangPrev = state.settings.lang;
+		await db.setSetting('hiveLangPrev', state.settings.lang);
+	}
+	state.settings.hiveLang = on;
+	await db.setSetting('hiveLang', on);
+	const target = on ? 'en' : (state.settings.hiveLangPrev || 'en');
+	if (target !== state.settings.lang) await setLang(target, true);
+	else applyHiveLang();
+}
+
+async function setLang(lang, keepHive = false) {
+	closePanels();
+	// A language from the menu ends the Hive easter egg.
+	if (!keepHive && state.settings.hiveLang) {
+		state.settings.hiveLang = false;
+		db.setSetting('hiveLang', false);
+		applyHiveLang();
+	}
 	if (lang === state.settings.lang) return;
 	cancelUpdate(); // stop a download for the old language at once (nothing is stored)
 	state.settings.lang = lang;

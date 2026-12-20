@@ -20,7 +20,20 @@ const tileName = (tile) => {
 	return state.defs?.items[h]?.n || (tile.title || '').replace(/\s*\(.*\)$/, '');
 };
 
+/*
+ * On the fireteam screens the status banner (.timerBar) is in the upper right
+ * corner: the search moves to its left side (CSS variable --search-shift).
+ */
+function placeBesideBanner() {
+	const banner = [...document.querySelectorAll('.timerBar')].find(node => node.checkVisibility() && node.getBoundingClientRect().width); // fixed: no offsetParent
+	const shift = banner ? Math.ceil(banner.getBoundingClientRect().width) + 4 : 0;
+	document.documentElement.style.setProperty('--search-shift', shift + 'px');
+}
+
 export function init() {
+	const bannerObserver = new ResizeObserver(placeBesideBanner);
+	document.querySelectorAll('.timerBar').forEach(node => bannerObserver.observe(node));
+	new MutationObserver(placeBesideBanner).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-screen'] });
 	box = document.getElementById('itemSearch');
 	input = box.querySelector('.item-search-input');
 	sugg = box.querySelector('.item-search-sugg');
@@ -39,6 +52,14 @@ export function init() {
 		if (!item) return;
 		input.value = item.dataset.name;
 		apply(item.dataset.name);
+	});
+	// Focus leaves the search (click outside, Tab): collapse it. With an active
+	// search it stays open (sticky, with the X), only the suggestions go away.
+	document.addEventListener('pointerdown', (event) => {
+		if (box.classList.contains('open') && !box.contains(event.target)) collapse();
+	});
+	box.addEventListener('focusout', (event) => {
+		if (event.relatedTarget && !box.contains(event.relatedTarget)) collapse();
 	});
 	// New content (screen change, refresh, new player): dim again.
 	new MutationObserver(() => {
@@ -80,6 +101,12 @@ function dim() {
 	document.querySelectorAll('#Main .itemIconContainer[data-h]').forEach(tile => {
 		tile.classList.toggle('search-dim', !!applied && !tileName(tile).toLowerCase().includes(applied));
 	});
+}
+
+function collapse() {
+	if (applied) { sugg.innerHTML = ''; return; }
+	input.value = '';
+	close();
 }
 
 function close() {

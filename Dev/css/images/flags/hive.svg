@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480">
+  <!-- "Hive" flag (easter egg of the language button): Hive emblem, black on white -->
+  <rect width="640" height="480" fill="#ffffff"/>
+  <path transform="translate(70 -6)" fill="#000000" fill-rule="evenodd" d="M250,28 C268,52 290,72 322,86 C300,92 300,108 305,118 C320,140 340,165 352,190 C330,215 315,240 300,270 C280,320 262,380 252,465 C244,380 225,320 205,270 C190,240 172,215 148,190 C162,165 180,140 195,118 C200,108 200,92 178,86 C210,72 232,52 250,28 Z M250,70 L267,100 L250,130 L233,100 Z M212,153 L229,183 L212,213 L195,183 Z M288,153 L305,183 L288,213 L271,183 Z M250,232 L267,262 L250,292 L233,262 Z"/>
+</svg>

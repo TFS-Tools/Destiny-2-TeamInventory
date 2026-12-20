@@ -38,3 +38,14 @@ test('mergeKnown keeps one entry per id (new data wins), newest first, at most m
 	const merged = mergeKnown(list, [{ id: '2', type: 3, name: 'quaithemerald', code: 5091 }, { id: '9', type: 3, name: 'New', code: 1 }], 4);
 	assert.deepEqual(merged.map(p => p.id), ['2', '9', '1', '3']);
 });
+
+test('mergeKnown keeps one entry per full name (Cross Save platforms of one account)', () => {
+	const old = [
+		{ id: 'xbox', type: 1, name: 'PLAYer', code: 424 },
+		{ id: 'psn', type: 2, name: 'PLAYer', code: 424 },
+		{ id: 'other', type: 3, name: 'PLAYer', code: 425 }
+	];
+	const fresh = [{ id: 'epic', type: 6, name: 'player', code: 424 }];
+	const merged = mergeKnown(old, fresh);
+	assert.deepEqual(merged.map(p => p.id), ['epic', 'other']);
+});

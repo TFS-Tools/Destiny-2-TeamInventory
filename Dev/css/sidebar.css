@@ -856,3 +856,12 @@
 
 /* Player search: known players (local suggestions) carry a small history mark */
 	.sresult .sresult-known { margin-left: auto; opacity: 0.55; font-size: 1rem; }
+	/* icons in result rows (history mark, person icon): no 50px sidebar line height, so all rows have the same height */
+	.sidebar .sidebar-content li .sresult .bx { line-height: 1; height: auto; min-width: 0; flex: none; }
+	.sidebar .sidebar-content li .sresult > .bx-user { width: 20px; font-size: 18px; text-align: center; }
+
+/* Reload of a bookmarked player: progress bar and step count in its row */
+	.player-item.refreshing { position: relative; }
+	.player-item .player-steps { margin-left: 0.4rem; font-size: 0.7rem; opacity: 0.7; }
+	.player-item .player-info { position: relative; z-index: 2; }
+	.sidebar.mini .player-steps { display: none; }

@@ -80,7 +80,6 @@ function updateEdges() {
 		const next = neighbour(direction);
 		document.body.classList.toggle('has-' + direction, !!next);
 		const zone = document.getElementById('edge-' + direction);
-		if (zone) zone.title = next ? title(next) : '';
 	}
 }
 
@@ -115,10 +114,9 @@ function indicator(direction) {
 		el.className = `gesture-indicator ${direction}`;
 		const points = direction === 'up' ? '5,13 24,4 43,13' : '5,3 24,12 43,3';
 		const arrow = `<svg viewBox="0 0 48 16" aria-hidden="true"><polyline points="${points}"/></svg>`;
-		el.innerHTML = `<div class="tri-arrow ${direction}">${arrow.repeat(3)}</div><span></span>`;
+		el.innerHTML = `<div class="tri-arrow ${direction}">${arrow.repeat(3)}</div>`; // arrows only, no text
 		document.body.appendChild(el);
 	}
-	el.querySelector('span').textContent = title(neighbour(direction) || currentId);
 	return el;
 }
 

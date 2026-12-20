@@ -95,6 +95,8 @@ function buildDefinitions(tables, C) {
 	const statGroups = tables.DestinyStatGroupDefinition || {};
 	const socketCategories = tables.DestinySocketCategoryDefinition || {};
 	const sandboxPerks = tables.DestinySandboxPerkDefinition || {};
+	const collectibles = tables.DestinyCollectibleDefinition || {};
+	const itemSets = tables.DestinyEquipableItemSetDefinition || {};
 	const usedPlugStats = new Set();
 
 	const bucketSet = new Set(C.BUCKETS);
@@ -111,6 +113,7 @@ function buildDefinitions(tables, C) {
 		tierNames: {},
 		statGroups: {},   // hash -> [[statHash, maximum, numeric], ...] in display order
 		socketCats: {},   // hash -> { n: name, s: categoryStyle }
+		sets: {},         // armor set hash -> { n: name, p: [[pieces, perk name, perk text], ...] }
 		exoticWeapons: [],
 		exoticArmor: [],
 		catalystRecords: [],
@@ -241,8 +244,26 @@ function buildDefinitions(tables, C) {
 			// Stat bonuses, e.g. +10 Stability (only the ones that are always active)
 			const bonus = (def.investmentStats || []).filter(s => s.value && !s.isConditionallyActive).map(s => [s.statTypeHash, s.value]);
 			if (bonus.length) { plug.s = bonus; for (const [h] of bonus) usedPlugStats.add(h); }
+			// Shader: where to get it (collectible source text, e.g. "Source: Eververse")
+			if (pc === 'shader') {
+				const source = def.collectibleHash && collectibles[def.collectibleHash] && collectibles[def.collectibleHash].sourceString;
+				plug.o = source ? trimText(source, 200) : '';
+			}
 		}
 		out.plugs[def.hash] = plug;
+	}
+
+	/* Armor sets: bonus perks for 2 and 4 equipped pieces; each piece knows its set (st) */
+	for (const set of Object.values(itemSets)) {
+		if (set.redacted || !set.setItems || !set.setItems.length) continue;
+		const perks = (set.setPerks || []).map(p => {
+			const perk = sandboxPerks[p.sandboxPerkHash];
+			const dp = (perk && perk.displayProperties) || {};
+			return [p.requiredSetCount, dp.name || '', trimText(dp.description, 320)];
+		}).filter(p => p[1]);
+		if (!perks.length) continue;
+		out.sets[set.hash] = { n: (set.displayProperties && set.displayProperties.name) || '', p: perks };
+		for (const hash of set.setItems) if (out.items[hash]) out.items[hash].st = set.hash;
 	}
 
 	/* Stat groups of weapons and armor (display order, maximum, numeric display) */

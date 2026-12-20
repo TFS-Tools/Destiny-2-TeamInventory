@@ -27,6 +27,8 @@
 		font-weight: 400;
 		text-align: center;
 		padding: 0 1rem 1rem;
+		border-bottom: 1px solid var(--grad0); /* divider below the headline (like the fireteam view) */
+		margin-bottom: 1rem;
 	}
 
 	.screen-header .timerBar
@@ -187,7 +189,7 @@
 		max-height: calc(100vh - 9rem);
 		border: 1px solid rgba(255, 255, 255, 0.1);
 		border-radius: 6px;
-		background: rgba(0, 0, 0, 0.25);
+		background: rgba(0, 0, 0, 0.35); /* 10 % less transparent (was 0.25) */
 	}
 
 	.matrix
@@ -640,11 +642,13 @@
 
 /* ITEM SEARCH: magnifier in the upper right corner; the field opens to the left */
 
+	/* Above the divider of the headline. On the fireteam screens it sits left of the
+	   status banner (--search-shift = banner width, set by itemsearch.js). */
 	.item-search
 	{
 		position: fixed;
-		top: 6px;
-		right: 14px;
+		top: 3px;
+		right: calc(14px + var(--search-shift, 0px));
 		z-index: 96;
 	}
 
@@ -759,7 +763,7 @@
 	html.compact .sr-row { padding: 0.08rem 0 0.15rem; }
 	html.compact .sg-head { padding-bottom: 0.15rem; }
 	html.compact .heading { font-size: 0.9em; margin: 0.3rem 0; }
-	html.compact .viewMain, html.compact .viewFireteam { padding-top: 0.4rem; }
+	html.compact .viewFireteam { padding-top: 0.4rem; }
 	html.compact .screen { padding: 0.5rem 0.5rem 2rem; }
 	html.compact .screen-header { font-size: 1.2rem; padding-bottom: 0.5rem; }
 	html.compact .act-row { line-height: 1.3; }
@@ -801,8 +805,6 @@
 	#contentFireteam .playerHeaderSub, .team-cards .playerHeaderSub { font-size: 0.75rem; }
 	#contentFireteam .playerHeader img.playerAvatar, .team-cards .playerHeader img.playerAvatar { width: 36px; height: 36px; }
 
-	/* Fireteam screens: the status banner is in the upper right corner; the magnifier goes below it */
-	body.fireteam-mode .item-search { top: 38px; }
 
 /* Headlines: every word starts with a capital letter (all languages) */
 	.screen-title,
@@ -810,4 +812,68 @@
 	.gesture-indicator
 	{
 		text-transform: capitalize;
+	}
+
+/* Main view: divider below the player header (the headline of this view) */
+	#viewMain .playerHeaderFrame { border-bottom: 1px solid var(--grad0); }
+
+/* Hive language (easter egg): all text in Hive runes. The font has only A-Y, so the
+   text is in capitals. Icons (Boxicons) and input fields keep their font. */
+	html.hive-lang body,
+	html.hive-lang body *:not(input):not(textarea):not(.bx):not([class*="bx-"]):not(svg):not(svg *)
+	{
+		font-family: "Hive Text", 'Poppins', sans-serif !important;
+		text-transform: uppercase;
+	}
+
+	.lang-opt.hive-opt { display: none; }
+	html.hive-lang .lang-opt.hive-opt { display: flex; }
+
+/* BOOKMARKS - PLAYERS: one card per player with all items. Each card spans 6 rows
+   of the grid (header, exotics, Titan, Hunter, Warlock, vault) and uses them as a
+   subgrid, so the class blocks of all cards in a row line up. */
+	.eq-cards { row-gap: 0.5rem; }
+
+	.eq-card
+	{
+		display: grid;
+		grid-row: span 6; /* header, exotics, Titan, Hunter, Warlock, vault */
+		grid-template-rows: subgrid;
+		row-gap: 0.5rem;
+		border: 2px solid var(--grad1);
+		border-radius: 10px;
+		background: rgba(0, 0, 0, 0.3);
+		overflow: hidden;
+		padding-bottom: 0.5rem;
+	}
+
+	.eq-card .eq-head > br { display: none; }
+	.eq-card .playerHeaderFrame { display: flex; flex-direction: column-reverse; }
+	.eq-card .playerUpdated { position: static; align-self: flex-end; }
+	.eq-card .playerHeader { padding: 0.2rem 0.4rem 0.4rem; }
+	.eq-card .playerName { font-size: 0.95rem; overflow-wrap: anywhere; }
+	.eq-card .playerHeaderSub { font-size: 0.75rem; }
+	.eq-card .playerHeader img.playerAvatar { width: 36px; height: 36px; }
+
+	.eq-char
+	{
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.2rem;
+		padding: 0 0.4rem;
+	}
+
+	.eq-block { min-width: 0; }
+	.eq-card .inv-section { margin: 0; }
+
+	/* no character of this class: an empty row of the same height */
+	.eq-char.empty
+	{
+		justify-content: center;
+		margin: 0 0.4rem;
+		border: 1px dashed rgba(255, 255, 255, 0.15);
+		border-radius: 8px;
+		color: rgba(255, 255, 255, 0.4);
+		font-size: 0.8rem;
 	}

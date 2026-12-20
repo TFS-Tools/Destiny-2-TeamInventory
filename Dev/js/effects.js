@@ -6,7 +6,7 @@
 // the settings menu. Each effect has init(field) and frame(field, dt, ctx).
 // Counts scale with the canvas area, so a preview shows the same look.
 
-export const EFFECT_NAMES = ['none', 'rise', 'snow', 'rain', 'stars', 'fire', 'cyber', 'matrix', 'hive', 'fireflies', 'void', 'siva'];
+export const EFFECT_NAMES = ['none', 'rise', 'snow', 'rain', 'stars', 'fire', 'cyber', 'matrix', 'hive', 'fireflies', 'void', 'siva', 'pyramid'];
 
 const rand = (min, max) => min + Math.random() * (max - min);
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
@@ -138,6 +138,9 @@ function iconCanvases(size, color) {
 
 // Effect factory: glyphs move like snakes on a grid and leave a long trace that fades.
 // getSet(alt) returns the glyph set: { text } or { family, codes, bold, icons } plus colours.
+// Trail length factor: a shorter trail fades out faster (Hive: twice as fast as Matrix)
+const FADE = { matrix: 1, hive: 0.5 };
+
 function glyphRain(name, getSet) {
 	return {
 		init(f) {
@@ -176,7 +179,7 @@ function glyphRain(name, getSet) {
 			return {
 				cx: Math.floor(rand(0, f.w / f.state.cellW)), cy: Math.floor(rand(0, f.h / f.state.cellH)),
 				dx: down ? 0 : pick([-1, 1]), dy: down ? 1 : 0,
-				speed: rand(3.94, 7.88), step: 0, len: Math.round(rand(22, 40)), trail: [] // speed: cells per second (25 % slower than before)
+				speed: rand(3.94, 7.88), step: 0, len: Math.round(rand(22, 40) * FADE[name]), trail: [] // speed: cells per second (25 % slower than before)
 			};
 		},
 		draw(f, ctx, ch, x, y, head) {
@@ -581,6 +584,66 @@ const EFFECTS = {
 	// 10: SIVA: dark grey blocks stand on one corner along the bottom of the page. Thin
 	//     and thick SIVA-red strings cover them, and tentacles grow from the base to the
 	//     top: they sway, jiggle and search (the tip follows a target that changes).
+	// Pyramid ships: one dark ship at a time flies on a horizontal line. It fades in
+	//                and out at random while it travels, and it starts and ends far
+	//                enough from the screen edges that it never touches them.
+	pyramid: {
+		init(f) {
+			const accent = getComputedStyle(document.documentElement).getPropertyValue('--grad0').trim() || '#8aa';
+			f.state = { ship: null, wait: f.preview ? rand(0.2, 0.8) : rand(0.5, 1.5), accent };
+		},
+		spawn(f) {
+			const size = f.preview ? f.h * rand(0.16, 0.24) : rand(38, 80) * f.scale;
+			const margin = size * 1.2 + Math.min(f.w, f.h) * 0.03; // distance to every edge
+			const dir = Math.random() < 0.5 ? 1 : -1;
+			const life = rand(6, 11);
+			const speed = rand(0.04, 0.09) * f.w / (f.preview ? 4 : 6); // px per second
+			const travel = Math.min(speed * life, f.w - 2 * margin);
+			const from = rand(margin, f.w - margin - travel);
+			return {
+				x: dir > 0 ? from : f.w - from, y: rand(margin, f.h - margin), dir, size,
+				speed: travel / life, life, age: 0, alpha: 0, target: rand(0.5, 1), next: rand(0.4, 1.5),
+				lean: rand(-0.12, 0.12)
+			};
+		},
+		draw(ctx, p, accent) {
+			const { x, y, size: s, dir } = p;
+			// Inverted pyramid seen from the side: wide top, sharp point below, two faces.
+			const top = y - s * 0.45, tip = y + s * 0.75;
+			const left = x - s * 0.6, right = x + s * 0.6, mid = x + dir * s * (0.12 + p.lean);
+			ctx.globalAlpha = p.alpha;
+			ctx.fillStyle = '#121216'; // shadow face
+			ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(mid, top - s * 0.12); ctx.lineTo(x + p.lean * s, tip); ctx.closePath(); ctx.fill();
+			ctx.fillStyle = '#26262c'; // lit face
+			ctx.beginPath(); ctx.moveTo(mid, top - s * 0.12); ctx.lineTo(right, top); ctx.lineTo(x + p.lean * s, tip); ctx.closePath(); ctx.fill();
+			// faint rim light in the theme colour
+			ctx.globalAlpha = p.alpha * 0.55;
+			ctx.strokeStyle = accent;
+			ctx.lineWidth = Math.max(0.6, s * 0.025);
+			ctx.beginPath(); ctx.moveTo(left, top); ctx.lineTo(mid, top - s * 0.12); ctx.lineTo(right, top); ctx.lineTo(x + p.lean * s, tip); ctx.closePath(); ctx.stroke();
+		},
+		frame(f, dt, ctx) {
+			const st = f.state;
+			if (!st.ship) {
+				st.wait -= dt;
+				if (st.wait <= 0 || dt === 0) st.ship = this.spawn(f); // still frame: show one ship
+				else return;
+			}
+			const p = st.ship;
+			p.age += dt;
+			p.x += p.dir * p.speed * dt;
+			// random fade in and out while it travels
+			p.next -= dt;
+			if (p.next <= 0) { p.target = Math.random() < 0.35 ? rand(0, 0.25) : rand(0.55, 1); p.next = rand(0.8, 2.2); }
+			const end = Math.min(1, p.age / 1.2, (p.life - p.age) / 1.2); // soft start and end
+			const goal = Math.max(0, end) * p.target;
+			p.alpha += (goal - p.alpha) * Math.min(1, dt * 1.8);
+			if (dt === 0) p.alpha = 0.8;
+			this.draw(ctx, p, st.accent);
+			if (p.age >= p.life) { st.ship = null; st.wait = f.preview ? rand(0.3, 1) : rand(1.5, 4); }
+		}
+	},
+
 	siva: {
 		init(f) {
 			const k = f.preview ? 0.35 : f.scale;

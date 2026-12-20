@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
+	<!-- The app is dark already: Dark Reader (and the browser) keep its own colours -->
+	<meta name="color-scheme" content="dark">
+	<meta name="darkreader-lock">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="referrer" content="no-referrer">
 	<title>D2 TeamInv</title>
@@ -149,6 +152,7 @@
 				<div class="settingsGeneral">
 					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsCompact"><span data-i18n="compactMode">Compact Mode</span></label>
 					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsNoAnim"><span data-i18n="disableAnimations">Disable Animations</span></label>
+					<label class="settingsSubMenuBtns settings-check"><input type="checkbox" id="settingsGodRolls"><span data-i18n="godRollsSetting">God Rolls</span></label>
 					<div class="settingsSubMenuBtns" data-action="clear-cache" role="button" tabindex="0"><i id="settingsClearData" class="bx bxs-trash"></i><span data-i18n="clearCachedData">Clear Cache</span></div>
 				</div>
 				<div class="settingsThemes">
@@ -174,6 +178,7 @@
 					<div class="anim-opt" data-action="set-anim" data-anim="fireflies" role="button" tabindex="0"><canvas class="anim-preview" data-anim="fireflies"></canvas><span data-i18n="anim_fireflies">fireflies</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="void" role="button" tabindex="0"><canvas class="anim-preview" data-anim="void"></canvas><span data-i18n="anim_void">void</span></div>
 					<div class="anim-opt" data-action="set-anim" data-anim="siva" role="button" tabindex="0"><canvas class="anim-preview" data-anim="siva"></canvas><span data-i18n="anim_siva">SIVA</span></div>
+					<div class="anim-opt" data-action="set-anim" data-anim="pyramid" role="button" tabindex="0"><canvas class="anim-preview" data-anim="pyramid"></canvas><span data-i18n="anim_pyramid">Pyramid ships</span></div>
 				</div>
 				<div class="settingsBtns">
 					<div id="settingsBtnCog" data-action="toggle-settings" role="button" tabindex="0">

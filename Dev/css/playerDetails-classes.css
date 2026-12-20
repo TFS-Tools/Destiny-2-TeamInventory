@@ -261,7 +261,7 @@
 	/* Equipped items get a white border directly on the item */
 	.itemIconContainer.equipped
 	{
-		border: 1.5px solid white !important;
+		border: 4px solid white !important; /* thicker; the masterwork, catalyst and god-roll rings lie on its inner part (app.css) */
 		border-radius: 10%;
 		z-index: 10; /* Ensure equipped border appears above all other elements */
 	}
@@ -382,7 +382,7 @@
 	{
 		border: 2px solid var(--grad1);
 		border-radius: 10px;
-		background: rgba(0, 0, 0, .2);
+		background: rgba(0, 0, 0, .3); /* item lists: 10 % less transparent (was .2) */
 		height: max-content;
 	}
 

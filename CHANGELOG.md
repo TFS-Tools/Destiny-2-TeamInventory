@@ -43,7 +43,9 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
 - **Diskette icon** in the fireteam view: saves that player to the bookmarks without
   a new download.
 - **Item search**: the magnifier in the upper right corner opens a search field with 3
-  suggestions. `Enter` dims all items that do not match; the X clears the search.
+  suggestions. `Enter` dims all items that do not match; the X clears the search. A click
+  outside closes the field when no search is active; with an active search it stays
+  open. The screen arrows show no text, only the arrows.
 - **God-roll borders**: blue ring for a 100 % god roll (all perks and the masterwork
   match the DIM wishlist), dimmer blue for 90 % (1 mismatch) and 80 % (2 mismatches).
 - **Settings panel**: the settings menu has a new item "Settings" with Compact Mode
@@ -72,6 +74,11 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
   and earlier search results (stored in IndexedDB, at most 500; marked with a small
   clock). The Bungie results for the full name follow below.
 
+- **Dark Reader**: the page tells Dark Reader that it is dark already
+  (`<meta name="color-scheme" content="dark">` and `<meta name="darkreader-lock">`),
+  so Dark Reader keeps the app colours and does not add its own dark mode. Native
+  scrollbars and form controls are dark too (`color-scheme: dark`).
+
 ### Changed
 - **Arrow keys** are only for the screen navigation: they move to the next screen at
   once and do not scroll the page. `Arrow Left` / `Arrow Right` do nothing on the main
@@ -84,6 +91,55 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
   use a grid for 3 or 6 players: 6 columns in wide windows, 3 in medium windows, 1 on
   phones. The cards have smaller icons, and the update badge has its own line. The
   fireteam view uses the full window width.
+- Bookmarks - Players: each card shows all items (exotic collection, characters,
+  vault) with one block per class (Titan, Hunter, Warlock). The blocks line up
+  across all cards; a class without a character gets an empty block ("No Hunter")
+  of the same height.
+- Player search: all rows have the same height (known players were taller).
+- Epic Games accounts show the favicon of the Epic Games Store (before: a person icon).
+- Cross Save accounts show only once: the main platform, not one row per platform.
+- Sidebar: the selected player has no coloured bar on the left any more.
+- Armor sets (Armor 3.0): the item card of a set piece has a "Set bonus" section with
+  the 2-piece and 4-piece perks (tooltip with the effect). For an item on a character,
+  it shows how many pieces of the set the character wears, and the active perks are
+  bright. The game data model is now version 11 (the app builds it again once).
+- Shader tooltips show where to get the shader (source text of the game data). When
+  the game data has no source, a short general hint shows. The game data model is
+  now version 10: the app builds the game data again once.
+- Equipped items have a thicker white border (4 px). The masterwork, catalyst and
+  god-roll frames lie on its inner part; 2 px of white stay visible.
+- Main view: the player frame starts at the top edge of the window (no gap).
+- Reload of a bookmarked player: its sidebar row shows a progress bar and the step
+  count, like a new player.
+- Character stats: the tooltip has the same look as in the item card (icon, name,
+  value, a bar from 0 to 200 with a mark at 100, description).
+- **God rolls:**
+  - New setting "God Rolls" in the Settings submenu: blue rings and blue values on or off.
+  - The eye in the item card hides the blue values only for this card; each new card
+    shows them again.
+  - A 90 % or 80 % god roll shows its level in front of the eye.
+  - The blue ring is on top of the other frames (masterwork, catalyst, equipped);
+    the gold masterwork frame then shows inside the icon.
+  - The 90 % and 80 % rings are stronger (they looked missing before).
+- Exotics have no thin gold frame any more: gold frames are only for masterworks and
+  completed catalysts.
+- Hidden sidebar: the refresh timer moves below the menu button.
+- Main view: the refresh button is above the click zone of the up arrows.
+- **New animation "Pyramid ships"**: one dark pyramid ship at a time flies on a
+  horizontal line, with a thin rim in the theme colour. It fades in and out at random
+  while it travels and never touches the screen edges. The preview grid now has rows
+  of 7 (5 on small screens).
+- **Easter egg "Hive"**: double-click the language button. All English texts show in
+  Hive runes, and the button and the language list show "Hive" with its own flag.
+- The animation "Shooting stars" is now "Fireworks" (all languages).
+- The Hive runes fade out twice as fast.
+- Item lists: the background is 10 % less transparent.
+- German: all animation previews have the same size (long words broke the grid).
+- **Divider** below the headline of every screen (main view: below the player
+  header). The item search sits above it; on the fireteam screens it sits left of the
+  status banner.
+- **Sidebar anchors** (Exotics, Characters, Vault) also work on the other screens:
+  they go to the main view and jump to the section.
 - **Headlines** in the form "Bookmarks - Exotics"; each word starts with a capital
   letter.
 - **Colour themes**: the page is a dark gradient (nearly black at the top left) in all
@@ -98,8 +154,9 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
 - **Game data**: + raid and dungeon names, activity mode names, weapon masterwork
   plugs (the game data downloads again once).
 - **Layout of the exotic collection, characters and vault**:
-  - one grid system: item slots as rows, classes or characters as columns, with a
-    vertical slot label; the rows align across the columns
+  - one grid system: item slots as rows, classes or characters as columns; the rows
+    align across the columns. No vertical slot labels: the slot name shows as a
+    tooltip on each cell
   - weapon slots side by side on wide screens
   - vault armor split by class
   - counts on each group (collected/total, number of items)
@@ -136,8 +193,8 @@ All notable changes. Version numbers follow [Semantic Versioning](https://semver
     font (`fonts/destiny_symbols_common.otf`). No controller, keyboard, mouse or emoji
     glyphs.
   - Hive: the runes turn Matrix green.
-- Character banners: they fill the column, but are not bigger than the emblem image
-  (474 px times the icon size); in wide columns they are centred.
+- Character banners: they fill the column, but are not bigger than half the emblem
+  image plus 25 % (296 px times the icon size); in wide columns they are centred.
 - Player header: bigger profile picture, same height as the two names.
 - Update banner: at the top left corner of the player frame; it sticks to the top of
   the window when you scroll.

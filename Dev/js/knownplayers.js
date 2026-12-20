@@ -36,13 +36,21 @@ export function matchKnown(list, text, limit = 5) {
 	return hits.slice(0, limit).map(hit => hit.player);
 }
 
-/** New entries first (they replace old entries with the same id), at most max entries. */
+/**
+ * New entries first (they replace old entries with the same id), at most max entries.
+ * A full Bungie name (name#code) is unique: Cross Save accounts have one id per
+ * platform with the same name, and only the newest entry of a full name stays.
+ */
 export function mergeKnown(old, fresh, max = 500) {
 	const seen = new Set();
+	const names = new Set();
 	const out = [];
 	for (const player of [...fresh, ...old]) {
 		if (!player?.id || seen.has(player.id)) continue;
+		const fullName = player.code != null ? `${String(player.name || '').toLowerCase()}#${player.code}` : '';
+		if (fullName && names.has(fullName)) continue;
 		seen.add(player.id);
+		if (fullName) names.add(fullName);
 		out.push(player);
 		if (out.length >= max) break;
 	}

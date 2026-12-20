@@ -12,6 +12,9 @@
 }
 
 
+.flag-icon-hive {
+  background-image: url(images/flags/hive.svg);
+}
 .flag-icon-de {
   background-image: url(images/flags/de.svg);
 }

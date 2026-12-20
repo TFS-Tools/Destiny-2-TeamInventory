@@ -19,7 +19,7 @@ of the shown player again when it is older than 5 minutes.
 |---|---|
 | Header | Bungie name, platform name with logo. The banner at the top left corner of the player frame shows when the data was loaded; click its arrow to load it again. When you scroll, it stays at the top of the window. |
 | Exotic Weapons | All exotic weapons by slot (side by side on wide screens). Grey = not collected. Ring = catalyst progress (orange part = progress, gold ring = complete). The numbers show collected/total. |
-| Exotic Armor | A grid: one column per class, one row per slot (label on the left). |
+| Exotic Armor | A grid: one column per class, one row per slot (the slot name shows when you hold the mouse over a row). |
 | Characters | One column per character: emblem, class, power level and the six stats (hold the mouse over a stat for its name). Each row is one slot: the equipped item first, then a thin line, then the inventory of that slot. |
 | Vault | Weapons by slot; armor in a grid with one column per class. The numbers show the item count. |
 
@@ -44,8 +44,14 @@ recommended rolls use.
 - Blue bar part or blue number: the stat value with the god roll. A blue line
   means that the god roll has a lower value than your roll.
 - Blue thumb: this perk of your weapon is in a recommended roll.
-- Eye icon (top right of the stats): show or hide all blue parts. Hold the mouse
-  over it to see the god-roll perks.
+- Shader tooltip: the last line shows where to get the shader.
+- Armor set pieces: the section "Set bonus" shows the perks for 2 and 4 equipped
+  pieces and how many pieces the character wears (for example 2/4). Active perks are
+  bright; hold the mouse over a perk to see its effect.
+- Eye icon (top right of the stats): show or hide all blue parts of this item card.
+  This is only temporary: the next item card shows them again. For a 90 % or 80 % god
+  roll, the level shows in front of the eye (for example "God roll: 90 %"). Hold the
+  mouse over the eye to see the god-roll perks.
 - The wishlist has no armor, so armor has no god roll.
 
 The popup only shows data. You cannot change items with this app.
@@ -112,8 +118,11 @@ to the next refresh.
 
 ### Bookmarks - Players
 
-The same player cards as in the fireteam view (current equipment, characters,
-collection), but for your bookmarked players, in the same columns (6 / 3 / 1).
+One card for each bookmarked player, in the same columns as the fireteam view
+(6 / 3 / 1). A card shows all items: the exotic collection, one block for each class
+(Titan, Hunter, Warlock) with the character banner, the equipped items and the
+inventory, and the vault. The blocks line up across the cards. A class without a
+character shows an empty block ("No Hunter").
 
 ### Exotic matrix
 
@@ -155,6 +164,8 @@ Click the bookmark icon above the player list.
   The X clears the search.
 - Blue ring on a weapon: 100 % god roll of the DIM wishlist (all perks and the
   masterwork match). Dimmer blue: 90 % (1 mismatch). Dimmest blue: 80 % (2 mismatches).
+  The blue ring is on top of the other frames; a gold masterwork frame then shows
+  inside the icon. Gold frames are only for masterworks and completed catalysts.
 
 ## 6. Settings
 
@@ -164,8 +175,9 @@ Click the gear at the bottom of the sidebar.
 |---|---|
 | Flag | Language of the interface and of the game data. New game data downloads in the background. |
 | (i) | About: developers, links, version. |
-| Settings | Opens a small panel with: **Compact Mode** (less space between items and sections), **Disable Animations** (stops all animations and removes all transparency), **Clear Cache** (deletes all stored data: players, settings, game data, login, and reloads the app). |
-| Animations | Background effect: None, Rising light, Snow, Rain, Shooting stars, Fire, Cyberpunk, Matrix, Hive, Fireflies, Void vortex, SIVA. Hidden extra: double-click Matrix (Destiny symbols) or Hive (green runes); double-click again to go back. |
+| Settings | Opens a small panel with: **Compact Mode** (less space between items and sections), **Disable Animations** (stops all animations and removes all transparency), **God Rolls** (blue rings on the weapons and blue values in the item card on or off), **Clear Cache** (deletes all stored data: players, settings, game data, login, and reloads the app). |
+| Animations | Background effect: None, Rising light, Snow, Rain, Fireworks, Fire, Cyberpunk, Matrix, Hive, Fireflies, Void vortex, SIVA, Pyramid ships. Hidden extra: double-click Matrix (Destiny symbols) or Hive (green runes); double-click again to go back. |
+| Language | Hidden extra: double-click the language button. The interface changes to English in Hive runes, and the button shows the Hive flag. Double-click again, or select a language, to go back. |
 | Themes | 8 colour themes. |
 | Magnifier slider | Icon size, 50 % to 200 %. The mark is 100 %; the slider snaps to it. |
 

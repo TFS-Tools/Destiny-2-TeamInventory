@@ -106,14 +106,13 @@ function countHtml(have, total) {
 function slotGrid(columns, rows, classTypes = []) {
 	const n = columns.length;
 	const tint = (c) => (classTypes[c] !== undefined ? ` cls-${classTypes[c]}` : '');
-	let html = `<div class="slot-grid" style="--cols:${n}"><div class="sg-corner"></div>`;
+	let html = `<div class="slot-grid" style="--cols:${n}">`; // no vertical slot labels: the slot name is the tooltip of the cell
 	columns.forEach((col, c) => {
 		html += `<div class="sg-head${tint(c)}" style="--o:${c * 100}">${col}</div>`;
 	});
 	rows.forEach((row, r) => {
-		html += `<div class="sg-label"><span>${esc(row.label)}</span></div>`;
 		row.cells.forEach((cell, c) => {
-			html += `<div class="sg-cell${r % 2 ? ' odd' : ''}${tint(c)}" style="--o:${c * 100 + r + 1}">` +
+			html += `<div class="sg-cell${r % 2 ? ' odd' : ''}${tint(c)}" style="--o:${c * 100 + r + 1}" title="${esc(row.label)}">` +
 				`<div class="sg-cell-label">${esc(row.label)}${cell.count || ''}</div>` +
 				`<div class="sg-tiles">${cell.html}</div></div>`;
 		});
@@ -217,16 +216,23 @@ function characterHeadHtml(character, defs) {
 	for (const statHash of C.CHAR_STAT_ORDER) {
 		const stat = defs.stats[statHash];
 		const value = character.stats[statHash] ?? 0;
-		const tip = stat ? `${stat.n}: ${value}${stat.d ? ' – ' + stat.d : ''}` : String(value);
-		html += `<div class="charStatsItem" title="${esc(tip)}"><img src="${esc(imgUrl(stat?.i))}" alt=""><span>${esc(value)}</span></div>`;
+		// Tooltip (ui.js, same look as in the item card): icon, name, value, bar (0-200,
+		// mark at 100) and the description of the stat
+		const tip = stat
+			? `<span class="tip-stat-head"><img src="${esc(imgUrl(stat.i))}" alt=""><span class="tip-name">${esc(stat.n)}</span><span class="tip-stat-value">${esc(value)}</span></span>` +
+				`<span class="tip-stat-bar"><i style="width:${Math.min(100, Math.max(0, Number(value) || 0) / 2)}%"></i></span>` +
+				(stat.d ? `<span class="tip-text">${esc(stat.d)}</span>` : '')
+			: `<span class="tip-stat-value">${esc(value)}</span>`;
+		html += `<div class="charStatsItem has-tip" tabindex="0"><img src="${esc(imgUrl(stat?.i))}" alt=""><span>${esc(value)}</span><div class="tip-content" hidden>${tip}</div></div>`;
 	}
 	return html + '</div>';
 }
 
-function charactersHtml(player, defs, anchors) {
-	const rows = C.BUCKETS.map(bucket => ({
+// Slot rows of the given characters: per slot the equipped item, then the inventory
+function characterRows(player, defs, characters) {
+	return C.BUCKETS.map(bucket => ({
 		label: defs.buckets[bucket],
-		cells: player.characters.map(character => {
+		cells: characters.map(character => {
 			const equipped = character.equipped.filter(item => defs.items[item.h]?.b === bucket);
 			const inventory = sortItems(character.inventory.filter(item => defs.items[item.h]?.b === bucket), defs);
 			const html = equipped.map(item => itemTile(item, player, defs)).join('') +
@@ -234,6 +240,10 @@ function charactersHtml(player, defs, anchors) {
 			return { html, count: inventory.length ? countHtml(inventory.length) : '' };
 		})
 	}));
+}
+
+function charactersHtml(player, defs, anchors) {
+	const rows = characterRows(player, defs, player.characters);
 	const heads = player.characters.map(character => characterHeadHtml(character, defs));
 	return `<section ${anchors ? 'id="anch-equip" ' : ''}class="inv-section char-section">${slotGrid(heads, rows, player.characters.map(c => c.c))}</section>`;
 }
@@ -275,7 +285,7 @@ function vaultHtml(player, defs, anchors) {
 /* Player header */
 function headerHtml(player, { save = false, saved = false } = {}) {
 	const logo = C.PLATFORM_LOGOS.includes(player.membershipType)
-		? `<img class="platformLogo" src="css/images/logo${player.membershipType}.svg" alt="">` : '';
+		? `<img class="platformLogo" src="${C.platformLogo(player.membershipType)}" alt="">` : '';
 	const avatar = player.avatar ? `<img class="playerAvatar" src="${esc(player.avatar)}" alt="">` : '';
 	// Bungie name with the platform name (Steam, PSN, ...) centred below it; the avatar
 	// stays left of this block. The update status sits in the top right corner.
@@ -289,6 +299,25 @@ function headerHtml(player, { save = false, saved = false } = {}) {
 		(save ? `<i class="bx ${saved ? 'bxs-save saved' : 'bx-save'} save-player" data-action="save-player" data-pid="${esc(player.membershipId)}" title="${esc(t(saved ? 'bookmarked' : 'saveBookmark'))}" role="button" tabindex="0"></i>` : '') +
 		`<i class="bx bx-refresh" data-action="refresh-player" data-pid="${esc(player.membershipId)}" title="${esc(t('refresh'))}" role="button" tabindex="0"></i></div>` +
 		'</div><br>';
+}
+
+/**
+ * Bookmark card (screen "Bookmarks - Players"): the full player (exotic collection,
+ * characters, vault), but with one block per class in CLASS_ORDER. A class without a
+ * character gets an empty block, so the blocks of all cards line up (CSS subgrid:
+ * header, exotics, Titan, Hunter, Warlock, vault).
+ */
+export function renderBookmarkCard(player, defs) {
+	let html = `<div class="eq-card" data-player="${esc(player.membershipId)}"><div class="eq-head">${headerHtml(player)}`;
+	if (player.privateInventory) html += `<div class="private-note"><i class="bx bx-lock-alt"></i> ${esc(t('privateInventory'))}</div>`;
+	html += `</div><div class="eq-block">${exoticCollectionHtml(player, defs, false)}</div>`;
+	for (const classType of C.CLASS_ORDER) {
+		const character = player.characters.find(c => c.c === classType);
+		html += character
+			? `<div class="eq-block"><section class="inv-section char-section">${slotGrid([characterHeadHtml(character, defs)], characterRows(player, defs, [character]), [classType])}</section></div>`
+			: `<div class="eq-char empty"><span>${esc(t('noCharacter', { c: defs.classes[classType] || '' }))}</span></div>`;
+	}
+	return html + `<div class="eq-block">${vaultHtml(player, defs, false)}</div></div>`;
 }
 
 /**
@@ -310,12 +339,38 @@ export function renderEmpty() {
 	return `<div class="no-players"><i class="bx bx-user-plus"></i><p>${esc(t('noPlayers'))}</p></div>`;
 }
 
+/*
+ * Armor set (Armor 3.0): the bonus perks for 2 and 4 equipped pieces. When the item
+ * is on a character, the perks that its equipped pieces activate are marked.
+ */
+function setBonusHtml(def, item, defs, player) {
+	const set = def.st ? defs.sets?.[def.st] : null;
+	if (!set) return '';
+	const owner = player?.characters?.find(c => c.equipped.some(i => i.id === item.id) || c.inventory.some(i => i.id === item.id));
+	const worn = owner ? owner.equipped.filter(i => defs.items[i.h]?.st === def.st).length : 0;
+	let html = `<div class="item-popup-section set-bonus"><div class="item-popup-section-title">${esc(t('setBonus', { name: set.n }))}` +
+		(owner ? ` <span class="set-count">${worn}/${Math.max(...set.p.map(p => p[0]))}</span>` : '') + '</div>';
+	for (const [pieces, name, text] of set.p) {
+		const active = worn >= pieces;
+		html += `<div class="item-popup-row plug has-tip small${active ? ' set-active' : ''}" tabindex="0">` +
+			`<span class="set-pieces">${esc(t('setPieces', { n: pieces }))}</span><div>${esc(name)}</div>` +
+			`<div class="tip-content" hidden><div class="tip-name">${esc(name)}</div><div class="tip-type">${esc(set.n)} · ${esc(t('setPieces', { n: pieces }))}</div>` +
+			(text ? `<div class="tip-text">${esc(text)}</div>` : '') +
+			`<div class="tip-source">${esc(t(active ? 'setActive' : 'setInactive'))}</div></div></div>`;
+	}
+	return html + '</div>';
+}
+
 /* Item details popup */
 // Stat rows like in the game: name, bar (value of maximum) and value; numeric stats
 // (for example Rounds Per Minute, Magazine) show only the number.
-function godRollHeadHtml(god) {
+let godLevel = 0; // god-roll level of the item in the popup (100 / 90 / 80, 0 = none)
+
+function godRollHeadHtml(god, level) {
 	const list = god.picks.map(p => esc(p.n)).join('<br>');
-	return `<div class="ips-head"><span class="ips-head-label gr-only">${esc(t('godRoll'))}</span>` +
+	// 90 % or 80 % god roll: the level goes in front of the eye
+	const label = level && level < 100 ? t('godRollLevel', { n: level }) : t('godRoll');
+	return `<div class="ips-head"><span class="ips-head-label">${esc(label)}</span>` +
 		`<i class="bx bx-show gr-eye has-tip" data-action="toggle-godroll" role="button" tabindex="0" aria-label="${esc(t('godRoll'))}">` +
 		`<span class="tip-content" hidden><span class="tip-name">${esc(t('godRoll'))}</span><span class="tip-text">${esc(t('godRollTip'))}</span>` +
 		`<span class="tip-stats tip-godroll">${list}</span></span></i></div>`;
@@ -357,7 +412,7 @@ function statsHtml(def, item, defs, god) {
 		const total = C.CHAR_STAT_ORDER.reduce((sum, hash) => sum + (item.st[hash] || 0), 0);
 		if (total) rows.push(`<div class="ips-row total"><span class="ips-name">${esc(t('total'))}</span><span class="ips-bar none"></span><span class="ips-value">${total}</span></div>`);
 	}
-	return `<div class="item-popup-stats">${god ? godRollHeadHtml(god) : ''}${rows.join('')}</div>`;
+	return `<div class="item-popup-stats">${god ? godRollHeadHtml(god, godLevel) : ''}${rows.join('')}</div>`;
 }
 
 const COSMETIC_SOCKET_CATS = new Set([2048875504, 1926152773]); // Weapon cosmetics, armor cosmetics
@@ -368,6 +423,8 @@ function plugTipHtml(plug, defs) {
 	if (plug.y) html += `<div class="tip-type">${esc(plug.y)}</div>`;
 	if (plug.d) html += `<div class="tip-text">${esc(plug.d)}</div>`;
 	if (plug.x) html += `<div class="tip-text">${esc(plug.x)}</div>`;
+	// Shader: where to get it (unknown source: a general hint)
+	if (plug.o !== undefined) html += `<div class="tip-source"><i class="bx bx-map-pin"></i> ${esc(plug.o || t('shaderSourceUnknown'))}</div>`;
 	if (plug.s) {
 		const rows = plug.s.filter(([h]) => defs.stats[h]?.n).map(([h, v]) =>
 			`<div class="tip-stat ${v > 0 ? 'up' : 'down'}"><span>${v > 0 ? '+' : ''}${esc(v)}</span> ${esc(defs.stats[h].n)}</div>`);
@@ -429,7 +486,9 @@ export function renderItemPopup(info, defs) {
 		if (item.cr) flags.push(`<i class="bx bx-wrench"></i> ${esc(t('crafted'))}`);
 		if (flags.length) rows.push(`<div class="item-popup-row flags">${flags.map(f => `<span>${f}</span>`).join('')}</div>`);
 
-		const god = C.WEAPON_BUCKETS.includes(def.b) ? godRoll(def, item, defs, info.wishlist) : null;
+		// God rolls can be switched off in the Settings submenu
+		const god = state.settings.godRolls !== false && C.WEAPON_BUCKETS.includes(def.b) ? godRoll(def, item, defs, info.wishlist) : null;
+		godLevel = god ? godRollLevel(def, item, defs, info.wishlist) : 0;
 		const sockets = socketsHtml(def, item, defs, god);
 		if (!sockets) { // old player model without socket data: short armor rows
 			for (const [key, label] of [['arch', t('archetype')], ['mod', t('mod')], ['tune', t('mod')]]) {
@@ -438,7 +497,7 @@ export function renderItemPopup(info, defs) {
 				rows.push(`<div class="item-popup-row plug has-tip">${plug.i ? `<img class="item-popup-icon" src="${esc(imgUrl(plug.i))}" alt="">` : '<span class="item-popup-icon"></span>'}<div><span class="label">${esc(label)}</span> ${esc(plug.n)}</div><div class="tip-content" hidden>${plugTipHtml(plug, defs)}</div></div>`);
 			}
 		}
-		details = statsHtml(def, item, defs, god) + sockets;
+		details = statsHtml(def, item, defs, god) + sockets + setBonusHtml(def, item, defs, info.player);
 	} else if (kind === 'exotic') {
 		rows.push(`<div class="item-popup-row note">${esc(t('noInstance'))}</div>`);
 	}
